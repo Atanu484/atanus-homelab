@@ -7,3 +7,4 @@ cilium-values.yaml
 .idea
 .ai
 temp/
+.DS_Store
