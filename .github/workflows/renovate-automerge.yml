@@ -18,4 +18,19 @@ jobs:
         env:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
           PR_NUMBER: ${{ github.event.pull_request.number }}
-        run: gh pr merge "$PR_NUMBER" --repo "$GITHUB_REPOSITORY" --squash --delete-branch
+        # Many Renovate PRs open at once. Each merge moves master, so the others
+        # can fail with "Base branch was modified"; retry with jitter.
+        run: |
+          for attempt in 1 2 3 4 5 6 7 8; do
+            if gh pr merge "$PR_NUMBER" --repo "$GITHUB_REPOSITORY" --squash --delete-branch; then
+              exit 0
+            fi
+            state=$(gh pr view "$PR_NUMBER" --repo "$GITHUB_REPOSITORY" --json state --jq .state)
+            if [ "$state" = "MERGED" ]; then
+              exit 0
+            fi
+            echo "Merge attempt $attempt failed (PR state: $state); retrying"
+            sleep $((RANDOM % 20 + 5))
+          done
+          echo "Could not merge after retries; Renovate's own automerge will retry on its next run"
+          exit 1
