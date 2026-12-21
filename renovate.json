@@ -4,16 +4,16 @@
   "dependencyDashboard": true,
   "gitAuthor": "Renovate Bot <Atanu484@users.noreply.github.com>",
   "kubernetes": {
-    "managerFilePatterns": ["argocd/apps/.+\\.yaml$"]
+    "managerFilePatterns": ["/^argocd/apps/.+\\.ya?ml$/"]
   },
   "argocd": {
-    "managerFilePatterns": ["argocd/apps/.+\\.yaml$"]
+    "managerFilePatterns": ["/^argocd/apps/.+\\.ya?ml$/"]
   },
   "customManagers": [
     {
       "customType": "regex",
       "description": "tuppr TalosUpgrade / KubernetesUpgrade versions (# renovate: comments)",
-      "managerFilePatterns": ["argocd/apps/tuppr/.+\\.yaml$"],
+      "managerFilePatterns": ["/^argocd/apps/tuppr/.+\\.ya?ml$/"],
       "matchStrings": [
         "# renovate: datasource=(?<datasource>\\S+) depName=(?<depName>\\S+)\\n\\s*version: (?<currentValue>\\S+)"
       ]
