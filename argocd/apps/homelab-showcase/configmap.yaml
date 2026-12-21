@@ -501,14 +501,6 @@ data:
               <div class="svc-desc">Distributed block storage for Kubernetes — replicated PersistentVolumes across nodes. Handles snapshots, backups to S3, and is browser-manageable.</div>
             </div>
 
-            <div class="service-card c-storage" data-cat="storage">
-              <div class="card-top">
-                <div class="svc-icon"><img src="https://cdn.jsdelivr.net/gh/walkxcode/dashboard-icons/png/minio.png" alt="" onerror="this.parentElement.innerHTML='<span class=fallback>🪣</span>'"></div>
-                <div class="svc-meta"><div class="svc-name">MinIO</div><span class="svc-cat">Storage</span></div>
-              </div>
-              <div class="svc-desc">S3-compatible object storage for self-hosted workloads. Used as Longhorn backup target and by services needing an S3 API.</div>
-            </div>
-
             <!-- OBSERVABILITY -->
             <div class="service-card c-observe" data-cat="observe">
               <div class="card-top">
