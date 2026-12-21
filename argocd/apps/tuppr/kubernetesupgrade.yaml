@@ -9,4 +9,4 @@ spec:
   kubernetes:
     # Set to the version the cluster runs now, so syncing this is a no-op.
     # renovate: datasource=docker depName=ghcr.io/siderolabs/kubelet
-    version: v1.35.12
+    version: v1.37.4
