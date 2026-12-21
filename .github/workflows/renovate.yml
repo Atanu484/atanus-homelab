@@ -1,7 +1,8 @@
 name: Renovate
 on:
   schedule:
-    - cron: '0 0 * * *'
+    # Hourly: Renovate creates a PR on one run and merges it on a later run
+    - cron: '0 * * * *'
   workflow_dispatch:
 jobs:
   renovate:

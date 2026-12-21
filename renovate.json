@@ -5,10 +5,8 @@
   "gitAuthor": "Renovate Bot <Atanu484@users.noreply.github.com>",
   "automerge": true,
   "automergeType": "pr",
-  "minimumReleaseAge": "3 days",
-  "minimumReleaseAgeBehaviour": "timestamp-optional",
-  "prHourlyLimit": 2,
-  "prConcurrentLimit": 3,
+  "prHourlyLimit": 0,
+  "prConcurrentLimit": 0,
   "kubernetes": {
     "managerFilePatterns": ["/^argocd/apps/.+\\.ya?ml$/"]
   },
@@ -29,7 +27,8 @@
     {
       "description": "Merging a Talos/Kubernetes version bump reboots nodes via tuppr: keep it manual",
       "matchManagers": ["custom.regex"],
-      "automerge": false
+      "automerge": false,
+      "separateMultipleMinor": true
     }
   ]
 }
