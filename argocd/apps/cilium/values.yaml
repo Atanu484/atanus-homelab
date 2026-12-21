@@ -8,6 +8,17 @@ ipam:
     clusterPoolIPv4PodCIDRList:
     - 10.244.0.0/16
     clusterPoolIPv4MaskSize: 24
+hubble:
+  relay:
+    enabled: true
+  ui:
+    enabled: true
+  tls:
+    auto:
+      # The default ("helm") renders fresh random certs and a new CA on every
+      # ArgoCD render, which would break relay <-> agent mTLS. A certgen Job
+      # reuses the existing cilium-ca secret instead.
+      method: cronJob
 k8sServiceHost: localhost
 k8sServicePort: 7445
 securityContext:

@@ -1,0 +1,11 @@
+# One replica of each controller: this is a homelab, not an HA cluster.
+# Kyverno registers admission webhooks only for resource kinds that a policy
+# uses, so with no policies installed it does not touch the API request path.
+admissionController:
+  replicas: 1
+backgroundController:
+  replicas: 1
+cleanupController:
+  replicas: 1
+reportsController:
+  replicas: 1

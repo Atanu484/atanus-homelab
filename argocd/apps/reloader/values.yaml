@@ -1,0 +1,13 @@
+reloader:
+  # Opt-in: only workloads annotated with
+  #   reloader.stakater.com/auto: "true"
+  # restart when a ConfigMap or Secret they use changes. Flipping this to true
+  # would restart every workload in the cluster on any such change.
+  autoReloadAll: false
+  deployment:
+    resources:
+      requests:
+        cpu: 10m
+        memory: 64Mi
+      limits:
+        memory: 128Mi

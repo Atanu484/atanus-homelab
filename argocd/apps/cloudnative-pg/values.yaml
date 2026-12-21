@@ -1,0 +1,9 @@
+# This installs the operator only. Databases are declared separately as
+# `postgresql.cnpg.io/v1 Cluster` resources next to the app that uses them.
+replicaCount: 1
+resources:
+  requests:
+    cpu: 50m
+    memory: 100Mi
+  limits:
+    memory: 200Mi

@@ -1,0 +1,15 @@
+spegel:
+  # Talos keeps containerd's registry config here, not in /etc/containerd/certs.d.
+  containerdRegistryConfigPath: /etc/cri/conf.d/hosts
+
+# Only layers containerd still holds can be shared with other nodes. Talos
+# discards unpacked layers by default; talos/patches/spegel-containerd.yaml
+# turns that off. Until every node has it, Spegel falls back to the upstream
+# registry, so deploying this first is safe.
+
+serviceMonitor:
+  enabled: true
+  labels:
+    # kube-prometheus-stack (release "monitoring") only selects ServiceMonitors
+    # that carry this label.
+    release: monitoring
