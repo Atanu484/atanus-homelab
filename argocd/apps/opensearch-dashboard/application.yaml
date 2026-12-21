@@ -8,7 +8,7 @@ spec:
   sources:
     - repoURL: https://opensearch-project.github.io/helm-charts
       chart: opensearch-dashboards
-      targetRevision: 3.5.0
+      targetRevision: 3.10.0
       helm:
         releaseName: opensearch-dashboards
         valueFiles:
