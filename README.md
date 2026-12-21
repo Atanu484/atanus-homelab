@@ -30,7 +30,6 @@ Everything is deployed through [ArgoCD](https://argo-cd.readthedocs.io/) using t
 | <img src="https://cdn.jsdelivr.net/gh/walkxcode/dashboard-icons/png/traefik.png" width="18"> [Traefik](https://traefik.io/) | Handles all ingress and terminates TLS |
 | <img src="https://cdn.jsdelivr.net/gh/walkxcode/dashboard-icons/png/cert-manager.png" width="18"> [cert-manager](https://cert-manager.io/) | Auto-renews TLS certs, forget it exists |
 | <img src="https://cdn.jsdelivr.net/gh/walkxcode/dashboard-icons/png/kubernetes.png" width="18"> [Sealed Secrets](https://github.com/bitnami-labs/sealed-secrets) | Lets me commit encrypted secrets to Git safely |
-| <img src="https://cdn.jsdelivr.net/gh/walkxcode/dashboard-icons/png/pi-hole.png" width="18"> [Pi-hole](https://pi-hole.net/) | DNS-level ad blocking for the whole network |
 | <img src="https://cdn.jsdelivr.net/gh/walkxcode/dashboard-icons/png/coredns.png" width="18"> [CoreDNS](https://coredns.io/) | Cluster DNS with some custom overrides |
 
 ### Storage
@@ -72,7 +71,6 @@ Everything is deployed through [ArgoCD](https://argo-cd.readthedocs.io/) using t
 | <img src="https://cdn.jsdelivr.net/gh/walkxcode/dashboard-icons/png/kubernetes.png" width="18"> [Metrics Server](https://github.com/kubernetes-sigs/metrics-server) | Needed for `kubectl top` and HPA |
 | <img src="https://cdn.jsdelivr.net/gh/walkxcode/dashboard-icons/png/portainer.png" width="18"> [Portainer](https://www.portainer.io/) | GUI for when I don't feel like typing kubectl |
 | <img src="https://cdn.jsdelivr.net/gh/walkxcode/dashboard-icons/png/renovate.png" width="18"> [Renovate](https://github.com/renovatebot/renovate) | Opens PRs whenever a Helm chart has a new version |
-| <img src="https://cdn.jsdelivr.net/gh/walkxcode/dashboard-icons/png/terraform.png" width="18"> [Atlantis](https://www.runatlantis.io/) | Runs Terraform plans/applies on PRs |
 
 ### Productivity
 
@@ -80,12 +78,9 @@ Everything is deployed through [ArgoCD](https://argo-cd.readthedocs.io/) using t
 |-----|-------------|
 | <img src="https://cdn.jsdelivr.net/gh/walkxcode/dashboard-icons/png/paperless-ngx.png" width="18"> [Paperless-ngx](https://docs.paperless-ngx.com/) | Scan, OCR and search all my documents |
 | <img src="https://cdn.jsdelivr.net/gh/walkxcode/dashboard-icons/png/memos.png" width="18"> [Memos](https://usememos.com/) | Quick notes, like a self-hosted Twitter for myself |
-| <img src="https://cdn.jsdelivr.net/gh/walkxcode/dashboard-icons/png/commafeed.png" width="18"> [CommaFeed](https://www.commafeed.com/) | RSS reader, don't want an algorithm deciding what I read |
 | <img src="https://cdn.jsdelivr.net/gh/walkxcode/dashboard-icons/png/karakeep.png" width="18"> [KaraKeep](https://karakeep.app/) | Bookmark manager, replaces my messy browser bookmarks |
 | <img src="https://cdn.jsdelivr.net/gh/walkxcode/dashboard-icons/png/searxng.png" width="18"> [SearXNG](https://searxng.github.io/searxng/) | Private search engine, aggregates results without tracking |
-| <img src="https://cdn.jsdelivr.net/gh/walkxcode/dashboard-icons/png/wakapi.png" width="18"> [Wakapi](https://wakapi.dev/) | Tracks how long I spend in each project/language |
 | <img src="https://cdn.jsdelivr.net/gh/walkxcode/dashboard-icons/png/myspeed.png" width="18"> [MySpeed](https://myspeed.dev/) | Logs internet speed over time, useful for ISP complaints |
-| <img src="https://cdn.jsdelivr.net/gh/walkxcode/dashboard-icons/png/kubernetes.png" width="18"> [Vesta](https://github.com/vesta-finance/vesta-finance) | Finance tracking |
 | <img src="https://cdn.jsdelivr.net/gh/walkxcode/dashboard-icons/png/kanboard.png" width="18"> [Kanboard](https://kanboard.org/) | Kanban project management |
 | <img src="https://cdn.jsdelivr.net/gh/walkxcode/dashboard-icons/png/syncthing.png" width="18"> [Syncthing](https://syncthing.net/) | Continuous peer-to-peer file sync across devices |
 
