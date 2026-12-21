@@ -54,3 +54,10 @@ gateway:
   service:
     type: NodePort
     nodePort: 31210
+
+# Single-binary + filesystem storage: the memcached caches add nothing and the
+# default chunks cache requests ~9.6Gi, which fits on no node.
+chunksCache:
+  enabled: false
+resultsCache:
+  enabled: false

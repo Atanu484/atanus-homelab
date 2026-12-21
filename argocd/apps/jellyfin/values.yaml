@@ -24,7 +24,7 @@ jellyfin:
 persistence:
   config:
     enabled: true
-    size: 1Gi
+    size: 5Gi
     storageClass: longhorn
     accessMode: ReadWriteOnce
   media:
