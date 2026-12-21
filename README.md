@@ -123,6 +123,7 @@ atanus-homelab/
 │   ├── root-app.yaml       # bootstrap — apply this once to get everything else
 │   └── apps/               # one file per app (includes trivy-operator for in-cluster scanning)
 │       └── argocd.yaml     # Argo CD self-management (Argo deploys itself from Helm)
+├── talos/                  # Talos machine-config patches (applied with talosctl, see talos/README.md)
 ├── .github/workflows/      # CI: Renovate (daily), Trivy (push/PR + weekly)
 ├── coredns.yaml            # custom CoreDNS config
 └── renovate.json           # Renovate config

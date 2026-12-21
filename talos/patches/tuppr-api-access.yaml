@@ -1,0 +1,10 @@
+# Lets the tuppr controller (namespace: system-upgrade) call the Talos API.
+# Apply to EVERY node (control plane and workers). Strategic merge patch.
+machine:
+  features:
+    kubernetesTalosAPIAccess:
+      enabled: true
+      allowedRoles:
+        - os:admin
+      allowedKubernetesNamespaces:
+        - system-upgrade # must match the namespace in argocd/apps/tuppr/application.yaml

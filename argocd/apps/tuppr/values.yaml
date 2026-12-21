@@ -1,15 +1,9 @@
 # tuppr: Talos Linux + Kubernetes upgrade controller.
 #
-# PREREQUISITE (outside GitOps): every Talos node needs this machine-config
-# patch, otherwise the talos.dev ServiceAccount CRD does not exist and upgrade
-# jobs cannot authenticate to the Talos API:
-#
-#   machine:
-#     features:
-#       kubernetesTalosAPIAccess:
-#         enabled: true
-#         allowedRoles: [os:admin]
-#         allowedKubernetesNamespaces: [system-upgrade]
+# PREREQUISITE (applied with talosctl, not by ArgoCD): every Talos node needs
+# the machine-config patch in talos/patches/tuppr-api-access.yaml. Without it
+# the talos.dev ServiceAccount CRD does not exist and upgrade jobs cannot
+# authenticate to the Talos API. See talos/README.md.
 
 resources:
   requests:
