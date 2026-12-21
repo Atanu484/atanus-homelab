@@ -45,11 +45,13 @@ Everything is deployed through [ArgoCD](https://argo-cd.readthedocs.io/) using t
 | <img src="https://cdn.jsdelivr.net/gh/walkxcode/dashboard-icons/png/prometheus.png" width="18"> [kube-prometheus-stack](https://github.com/prometheus-community/helm-charts/tree/main/charts/kube-prometheus-stack) | Prometheus, Alertmanager, node exporters, the works |
 | <img src="https://cdn.jsdelivr.net/gh/walkxcode/dashboard-icons/png/grafana.png" width="18"> [Grafana](https://grafana.com/) | Where I actually look at all the metrics |
 | <img src="https://cdn.jsdelivr.net/gh/walkxcode/dashboard-icons/png/loki.png" width="18"> [Loki](https://grafana.com/oss/loki/) | Log aggregation, pairs with Grafana |
+| <img src="https://cdn.jsdelivr.net/gh/walkxcode/dashboard-icons/png/tempo.png" width="18"> [Tempo](https://grafana.com/oss/tempo/) | Distributed tracing backend, receives OTLP via Alloy and shows up in Grafana |
 | <img src="https://cdn.jsdelivr.net/gh/walkxcode/dashboard-icons/png/alloy.png" width="18"> [Grafana Alloy](https://grafana.com/oss/alloy-opentelemetry-collector/) | Ships logs and traces to Loki/Tempo |
 | <img src="https://cdn.jsdelivr.net/gh/walkxcode/dashboard-icons/png/fluent-bit.png" width="18"> [Fluent Bit](https://fluentbit.io/) | Lightweight log processor and forwarder |
 | <img src="https://cdn.jsdelivr.net/gh/walkxcode/dashboard-icons/png/victoriametrics.png" width="18"> [VictoriaMetrics](https://victoriametrics.com/) | Long-term metrics storage |
 | <img src="https://cdn.jsdelivr.net/gh/walkxcode/dashboard-icons/png/opensearch.png" width="18"> [OpenSearch](https://opensearch.org/) + Dashboards | Log search when Loki isn't enough |
 | <img src="https://cdn.jsdelivr.net/gh/walkxcode/dashboard-icons/png/uptime-kuma.png" width="18"> [Uptime Kuma](https://github.com/louislam/uptime-kuma) | Keeps an eye on all my services |
+| <img src="https://cdn.jsdelivr.net/gh/walkxcode/dashboard-icons/png/gatus.png" width="18"> [Gatus](https://gatus.io/) | Config-as-code status page, probes services in-cluster and through ingress |
 | <img src="https://cdn.jsdelivr.net/gh/walkxcode/dashboard-icons/png/kubernetes.png" width="18"> [PMM](https://www.percona.com/software/database-tools/percona-monitoring-and-management) | Database monitoring |
 
 ### Security & Identity
@@ -68,6 +70,7 @@ Everything is deployed through [ArgoCD](https://argo-cd.readthedocs.io/) using t
 | <img src="https://cdn.jsdelivr.net/gh/walkxcode/dashboard-icons/png/kubernetes.png" width="18"> [Goldilocks](https://github.com/FairwindsOps/goldilocks) | Tells me if my resource requests are too high/low |
 | <img src="https://cdn.jsdelivr.net/gh/walkxcode/dashboard-icons/png/kubernetes.png" width="18"> [VPA](https://github.com/kubernetes/autoscaler/tree/master/vertical-pod-autoscaler) | Automatically right-sizes pod resources |
 | <img src="https://cdn.jsdelivr.net/gh/walkxcode/dashboard-icons/png/kubernetes.png" width="18"> [Descheduler](https://github.com/kubernetes-sigs/descheduler) | Moves pods around to keep nodes balanced |
+| <img src="https://cdn.jsdelivr.net/gh/walkxcode/dashboard-icons/png/talos.png" width="18"> [tuppr](https://github.com/home-operations/tuppr) | Rolls Talos and Kubernetes upgrades from a version in Git (needs `kubernetesTalosAPIAccess` on the nodes) |
 | <img src="https://cdn.jsdelivr.net/gh/walkxcode/dashboard-icons/png/kubernetes.png" width="18"> [Metrics Server](https://github.com/kubernetes-sigs/metrics-server) | Needed for `kubectl top` and HPA |
 | <img src="https://cdn.jsdelivr.net/gh/walkxcode/dashboard-icons/png/portainer.png" width="18"> [Portainer](https://www.portainer.io/) | GUI for when I don't feel like typing kubectl |
 | <img src="https://cdn.jsdelivr.net/gh/walkxcode/dashboard-icons/png/renovate.png" width="18"> [Renovate](https://github.com/renovatebot/renovate) | Opens PRs whenever a Helm chart has a new version |

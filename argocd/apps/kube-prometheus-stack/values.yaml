@@ -3,6 +3,12 @@ grafana:
   service:
     type: NodePort
     nodePort: 31040
+  additionalDataSources:
+    - name: Tempo
+      type: tempo
+      uid: tempo
+      url: http://tempo.monitoring:3200
+      access: proxy
   resources:
     requests:
       memory: 128Mi

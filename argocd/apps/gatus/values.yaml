@@ -1,0 +1,213 @@
+# Gatus: declarative status page. Endpoints are checked via in-cluster service
+# DNS (so a check tests the service itself), plus a few through Traefik with a
+# Host header to cover the ingress path.
+
+ingress:
+  enabled: true
+  ingressClassName: traefik
+  annotations:
+    traefik.ingress.kubernetes.io/router.entrypoints: web
+  hosts:
+    - gatus.atanuslab.xyz
+
+persistence:
+  enabled: true
+  size: 1Gi
+  storageClassName: longhorn
+
+resources:
+  requests:
+    cpu: 20m
+    memory: 32Mi
+  limits:
+    memory: 128Mi
+
+serviceMonitor:
+  enabled: true
+  labels:
+    release: monitoring
+
+config:
+  metrics: true
+  storage:
+    type: sqlite
+    path: /data/data.db
+  ui:
+    title: Atanu's Homelab Status
+    header: Atanu's Homelab
+  endpoints:
+    # ---- Platform ----
+    - name: ArgoCD
+      group: platform
+      url: https://argocd-server.argocd.svc:443/healthz
+      interval: 1m
+      client:
+        insecure: true
+      conditions:
+        - "[STATUS] == 200"
+    - name: Traefik
+      group: platform
+      url: http://traefik.traefik.svc:9000/ping
+      interval: 1m
+      conditions:
+        - "[STATUS] == 200"
+    - name: Longhorn
+      group: platform
+      url: http://longhorn-frontend.longhorn-system.svc:80/
+      interval: 1m
+      conditions:
+        - "[STATUS] == 200"
+    - name: Keycloak
+      group: platform
+      url: http://keycloak-keycloakx-http.iam.svc:80/auth/realms/master
+      interval: 1m
+      conditions:
+        - "[STATUS] == 200"
+        - "[BODY].realm == master"
+
+    # ---- Observability ----
+    - name: Grafana
+      group: observability
+      url: http://monitoring-grafana.monitoring.svc:80/api/health
+      interval: 1m
+      conditions:
+        - "[STATUS] == 200"
+        - "[BODY].database == ok"
+    - name: Prometheus
+      group: observability
+      url: http://monitoring-kube-prometheus-prometheus.monitoring.svc:9090/-/healthy
+      interval: 1m
+      conditions:
+        - "[STATUS] == 200"
+    - name: Alertmanager
+      group: observability
+      url: http://monitoring-kube-prometheus-alertmanager.monitoring.svc:9093/-/healthy
+      interval: 1m
+      conditions:
+        - "[STATUS] == 200"
+    - name: Loki
+      group: observability
+      url: http://loki.monitoring.svc:3100/ready
+      interval: 1m
+      conditions:
+        - "[STATUS] == 200"
+    - name: Tempo
+      group: observability
+      url: http://tempo.monitoring.svc:3200/ready
+      interval: 1m
+      conditions:
+        - "[STATUS] == 200"
+    - name: Alloy
+      group: observability
+      url: http://alloy.monitoring.svc:12345/-/ready
+      interval: 1m
+      conditions:
+        - "[STATUS] == 200"
+    - name: VictoriaMetrics
+      group: observability
+      url: http://victoria-metrics-victoria-metrics-single-server.monitoring.svc:8428/health
+      interval: 1m
+      conditions:
+        - "[STATUS] == 200"
+    - name: Uptime Kuma
+      group: observability
+      url: http://uptime-kuma-web.monitoring.svc:3001/
+      interval: 1m
+      conditions:
+        - "[STATUS] == 200"
+
+    # ---- Apps ----
+    - name: Gitea
+      group: apps
+      url: http://gitea-http.gitea.svc:3000/api/healthz
+      interval: 1m
+      conditions:
+        - "[STATUS] == 200"
+        - "[BODY].status == pass"
+    - name: Vaultwarden
+      group: apps
+      url: http://vaultwarden.productivity.svc:80/alive
+      interval: 1m
+      conditions:
+        - "[STATUS] == 200"
+    - name: Jellyfin
+      group: apps
+      url: http://jellyfin.media.svc:8096/health
+      interval: 1m
+      conditions:
+        - "[STATUS] == 200"
+        - "[BODY] == Healthy"
+    - name: KaraKeep
+      group: apps
+      url: http://karakeep.productivity.svc:3000/api/health
+      interval: 1m
+      conditions:
+        - "[STATUS] == 200"
+        - "[BODY].status == ok"
+    - name: Kanboard
+      group: apps
+      url: http://kanboard.productivity.svc:80/
+      interval: 1m
+      conditions:
+        - "[STATUS] == 200"
+    - name: Portainer
+      group: apps
+      url: http://portainer.portainer.svc:9000/
+      interval: 1m
+      conditions:
+        - "[STATUS] == 200"
+    - name: Homepage
+      group: apps
+      url: http://homepage.homepage.svc:3000/
+      interval: 1m
+      conditions:
+        - "[STATUS] == 200"
+    - name: Minecraft
+      group: apps
+      url: tcp://minecraft.minecraft.svc:25565
+      interval: 1m
+      conditions:
+        - "[CONNECTED] == true"
+
+    # ---- Ingress path (Traefik + Host header) ----
+    - name: Grafana via ingress
+      group: ingress
+      url: http://traefik.traefik.svc:80/api/health
+      interval: 2m
+      headers:
+        Host: grafana.atanuslab.xyz
+      conditions:
+        - "[STATUS] == 200"
+    - name: Vaultwarden via ingress
+      group: ingress
+      url: http://traefik.traefik.svc:80/alive
+      interval: 2m
+      headers:
+        Host: vault.atanuslab.xyz
+      conditions:
+        - "[STATUS] == 200"
+    - name: Jellyfin via ingress
+      group: ingress
+      url: http://traefik.traefik.svc:80/health
+      interval: 2m
+      headers:
+        Host: jellyfin.atanuslab.xyz
+      conditions:
+        - "[STATUS] == 200"
+
+    # ---- Internet ----
+    - name: Internet
+      group: network
+      url: https://www.cloudflare.com/cdn-cgi/trace
+      interval: 2m
+      conditions:
+        - "[STATUS] == 200"
+    - name: External DNS
+      group: network
+      url: 1.1.1.1
+      interval: 2m
+      dns:
+        query-name: github.com
+        query-type: A
+      conditions:
+        - "[DNS_RCODE] == NOERROR"

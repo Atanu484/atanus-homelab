@@ -1,0 +1,34 @@
+apiVersion: argoproj.io/v1alpha1
+kind: Application
+metadata:
+  name: tuppr
+  namespace: argocd
+spec:
+  project: default
+  sources:
+    # OCI Helm chart (CRDs included)
+    - repoURL: ghcr.io/home-operations/charts
+      chart: tuppr
+      targetRevision: 0.5.16
+      helm:
+        releaseName: tuppr
+        valueFiles:
+          - $values/argocd/apps/tuppr/values.yaml
+    # Values + the TalosUpgrade / KubernetesUpgrade resources in this folder
+    - repoURL: https://github.com/Atanu484/atanus-homelab.git
+      targetRevision: master
+      ref: values
+      path: argocd/apps/tuppr
+      directory:
+        exclude: '{application.yaml,values.yaml}'
+  destination:
+    server: https://kubernetes.default.svc
+    # Must match allowedKubernetesNamespaces in the Talos machine config.
+    namespace: system-upgrade
+  syncPolicy:
+    automated:
+      prune: true
+      selfHeal: true
+    syncOptions:
+      - CreateNamespace=true
+      - ServerSideApply=true

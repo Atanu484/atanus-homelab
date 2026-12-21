@@ -9,6 +9,16 @@
   "argocd": {
     "managerFilePatterns": ["argocd/apps/.+\\.yaml$"]
   },
+  "customManagers": [
+    {
+      "customType": "regex",
+      "description": "tuppr TalosUpgrade / KubernetesUpgrade versions (# renovate: comments)",
+      "managerFilePatterns": ["argocd/apps/tuppr/.+\\.yaml$"],
+      "matchStrings": [
+        "# renovate: datasource=(?<datasource>\\S+) depName=(?<depName>\\S+)\\n\\s*version: (?<currentValue>\\S+)"
+      ]
+    }
+  ],
   "packageRules": [
     {
       "matchDatasources": ["helm"],

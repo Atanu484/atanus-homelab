@@ -1,0 +1,36 @@
+# Grafana Tempo, single-binary mode, local storage (same approach as Loki).
+# Apps send traces via OTLP to tempo.monitoring.svc:4317 (gRPC) / :4318 (HTTP),
+# or via Alloy (alloy.monitoring.svc:4317), which forwards to Tempo.
+
+tempo:
+  # Don't phone home.
+  reportingEnabled: false
+  # Keep traces for 3 days; this is a homelab, not an audit trail.
+  retention: 72h
+  # Default ballast is 1Gi, which is wasteful on 8Gi nodes.
+  memBallastSizeMbs: 256
+  resources:
+    requests:
+      cpu: 50m
+      memory: 256Mi
+    limits:
+      memory: 768Mi
+  # OTLP is what we use. The chart's service template requires the default
+  # Jaeger receivers block to exist, so it is left in place (unused).
+  receivers:
+    otlp:
+      protocols:
+        grpc:
+          endpoint: "0.0.0.0:4317"
+        http:
+          endpoint: "0.0.0.0:4318"
+
+persistence:
+  enabled: true
+  storageClassName: longhorn
+  size: 10Gi
+
+serviceMonitor:
+  enabled: true
+  additionalLabels:
+    release: monitoring

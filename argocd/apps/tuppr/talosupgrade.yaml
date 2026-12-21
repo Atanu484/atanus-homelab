@@ -1,0 +1,22 @@
+apiVersion: tuppr.home-operations.com/v1alpha1
+kind: TalosUpgrade
+metadata:
+  name: cluster
+  annotations:
+    # Wait for the controller + admission webhook to be healthy first.
+    argocd.argoproj.io/sync-wave: "1"
+    argocd.argoproj.io/sync-options: SkipDryRunOnMissingResource=true
+spec:
+  talos:
+    # Set to the version the nodes run now, so syncing this is a no-op.
+    # Bump it (or merge the Renovate PR) to roll out an upgrade. Talos does not
+    # allow skipping minor versions: step 1.12 -> 1.13 -> 1.14.
+    # renovate: datasource=docker depName=ghcr.io/siderolabs/talos
+    version: v1.12.4
+  healthChecks:
+    # Don't drain another node while Longhorn is rebuilding replicas.
+    - apiVersion: longhorn.io/v1beta2
+      kind: Volume
+      namespace: longhorn-system
+      expr: status.state == "detached" || status.robustness == "healthy"
+      description: all attached Longhorn volumes healthy
