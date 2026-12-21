@@ -6,10 +6,13 @@ metadata:
 spec:
   project: default
   sources:
-    # OCI Helm chart
+    # OCI Helm chart.
+    # Pinned below 0.8: Spegel 0.8 refuses to start on containerd < 2.2 and
+    # Talos 1.12 ships containerd 2.1.x. Move to 0.8+ after upgrading Talos to
+    # a release with containerd 2.2 (and drop the rule in renovate.json).
     - repoURL: ghcr.io/spegel-org/helm-charts
       chart: spegel
-      targetRevision: 0.8.3
+      targetRevision: 0.7.4
       helm:
         releaseName: spegel
         valueFiles:
