@@ -1,0 +1,31 @@
+# Private CA inside the cluster (cert-manager) plus the certificates signed by it.
+# Browsers trust it only after the CA cert is added to the client's trust store (see README note in ca.yaml).
+apiVersion: argoproj.io/v1alpha1
+kind: Application
+metadata:
+  name: cert-issuers
+  namespace: argocd
+spec:
+  project: default
+  source:
+    repoURL: https://github.com/Atanu484/atanus-homelab.git
+    targetRevision: master
+    path: argocd/apps/cert-issuers
+    directory:
+      exclude: 'application.yaml'
+  destination:
+    server: https://kubernetes.default.svc
+    namespace: cert-manager
+  syncPolicy:
+    automated:
+      prune: true
+      selfHeal: true
+    syncOptions:
+      - CreateNamespace=true
+      - SkipDryRunOnMissingResource=true
+    retry:
+      limit: 10
+      backoff:
+        duration: 30s
+        factor: 2
+        maxDuration: 10m
