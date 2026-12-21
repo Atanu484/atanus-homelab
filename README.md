@@ -116,7 +116,6 @@ Everything is deployed through [ArgoCD](https://argo-cd.readthedocs.io/) using t
 
 | App | What it does |
 |-----|-------------|
-| <img src="https://cdn.jsdelivr.net/gh/walkxcode/dashboard-icons/png/kubernetes.png" width="18"> [Archive Team Warrior](https://wiki.archiveteam.org/index.php/ArchiveTeam_Warrior) | Contributes spare CPU/bandwidth to archiving the web |
 
 ## Repo layout
 
