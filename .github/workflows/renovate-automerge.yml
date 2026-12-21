@@ -1,0 +1,21 @@
+name: Renovate automerge
+on:
+  pull_request:
+    types: [opened, reopened, synchronize]
+
+permissions:
+  contents: write
+  pull-requests: write
+
+jobs:
+  merge:
+    # Renovate branches only. Talos/Kubernetes bumps (branch names contain
+    # "siderolabs") stay manual because merging them reboots nodes via tuppr.
+    if: startsWith(github.head_ref, 'renovate/') && !contains(github.head_ref, 'siderolabs')
+    runs-on: ubuntu-latest
+    steps:
+      - name: Squash-merge the PR
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          PR_NUMBER: ${{ github.event.pull_request.number }}
+        run: gh pr merge "$PR_NUMBER" --repo "$GITHUB_REPOSITORY" --squash --delete-branch
