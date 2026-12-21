@@ -12,7 +12,7 @@ spec:
     # Bump it (or merge the Renovate PR) to roll out an upgrade. Talos does not
     # allow skipping minor versions: step 1.12 -> 1.13 -> 1.14.
     # renovate: datasource=docker depName=ghcr.io/siderolabs/talos
-    version: v1.12.4
+    version: v1.14.8
   healthChecks:
     # Don't drain another node while Longhorn is rebuilding replicas.
     - apiVersion: longhorn.io/v1beta2
