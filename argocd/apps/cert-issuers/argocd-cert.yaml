@@ -1,5 +1,4 @@
-# Argo CD serves the argocd-server-tls secret automatically when it exists.
-# Browse to https://argocd.atanuslab.xyz:30111 (hostname must resolve to a node IP, e.g. via Pi-hole).
+# Argo CD uses the argocd-server-tls secret automatically when it exists.
 apiVersion: cert-manager.io/v1
 kind: Certificate
 metadata:
@@ -7,8 +6,22 @@ metadata:
   namespace: argocd
 spec:
   secretName: argocd-server-tls
-  issuerRef:
-    name: letsencrypt-dns
-    kind: ClusterIssuer
+  duration: 8760h
+  renewBefore: 720h
+  commonName: argocd-server
   dnsNames:
-    - argocd.atanuslab.xyz
+    - localhost
+    - argocd-server
+    - argocd-server.argocd.svc
+  ipAddresses:
+    - 127.0.0.1
+    - 10.2.6.243
+    - 10.2.6.206
+    - 10.2.6.204
+    - 10.2.6.207
+    - 10.2.6.208
+    - 10.2.6.195
+    - 10.2.6.179
+  issuerRef:
+    name: homelab-ca
+    kind: ClusterIssuer
