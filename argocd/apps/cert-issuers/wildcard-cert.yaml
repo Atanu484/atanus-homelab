@@ -1,0 +1,23 @@
+# Wildcard served by Traefik for every *.atanuslab.xyz host on the websecure entrypoint (NodePort 31443).
+apiVersion: cert-manager.io/v1
+kind: Certificate
+metadata:
+  name: wildcard-atanuslab
+  namespace: traefik
+spec:
+  secretName: wildcard-atanuslab-tls
+  issuerRef:
+    name: letsencrypt-dns
+    kind: ClusterIssuer
+  dnsNames:
+    - atanuslab.xyz
+    - "*.atanuslab.xyz"
+---
+apiVersion: traefik.io/v1alpha1
+kind: TLSStore
+metadata:
+  name: default
+  namespace: traefik
+spec:
+  defaultCertificate:
+    secretName: wildcard-atanuslab-tls

@@ -1,0 +1,18 @@
+# Let's Encrypt via DNS-01 on Cloudflare (atanuslab.xyz).
+# Needs a Secret in the cert-manager namespace holding a Cloudflare API token (Zone:DNS:Edit, Zone:Zone:Read):
+#   kubectl -n cert-manager create secret generic cloudflare-api-token --from-literal=api-token=<token>
+apiVersion: cert-manager.io/v1
+kind: ClusterIssuer
+metadata:
+  name: letsencrypt-dns
+spec:
+  acme:
+    server: https://acme-v02.api.letsencrypt.org/directory
+    privateKeySecretRef:
+      name: letsencrypt-account-key
+    solvers:
+      - dns01:
+          cloudflare:
+            apiTokenSecretRef:
+              name: cloudflare-api-token
+              key: api-token
