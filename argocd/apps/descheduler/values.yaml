@@ -5,19 +5,22 @@ schedule: "*/1 * * * *"
 deschedulerPolicy:
   apiVersion: "descheduler/v1alpha2"
   kind: "DeschedulerPolicy"
+  # Balance on real usage from metrics-server, not on pod requests.
+  metricsProviders:
+    - source: KubernetesMetrics
   profiles:
     - name: default
       pluginConfig:
         - name: LowNodeUtilization
           args:
-            thresholds:
-              cpu: 20
-              memory: 20
-              pods: 20
-            targetThresholds:
+            metricsUtilization:
+              source: KubernetesMetrics
+            thresholds: # below both: can receive pods
               cpu: 50
               memory: 50
-              pods: 50
+            targetThresholds: # above either: evict from here
+              cpu: 75
+              memory: 75
       plugins:
         balance:
           enabled:
