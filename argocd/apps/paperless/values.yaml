@@ -4,7 +4,10 @@ controllers:
       main:
         image:
           repository: ghcr.io/paperless-ngx/paperless-ngx
-          tag: latest
+          tag: 3.6.3
+          # Set explicitly: a Deployment first created with :latest keeps its
+          # defaulted Always policy when the tag is later pinned.
+          pullPolicy: IfNotPresent
         ports:
           - name: http
             containerPort: 8000
