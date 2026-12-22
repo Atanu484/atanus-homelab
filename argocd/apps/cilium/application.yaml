@@ -16,7 +16,7 @@ spec:
     - repoURL: https://github.com/Atanu484/atanus-homelab.git
       targetRevision: master
       ref: values
-      # The Hubble UI ingress lives in this folder.
+      # The Hubble UI ingress and NodePort Service live in this folder.
       path: argocd/apps/cilium
       directory:
         exclude: '{application.yaml,values.yaml}'

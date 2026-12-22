@@ -1,0 +1,20 @@
+# Gatus status page on a NodePort: http://<node-ip>:31270
+# Gatus has no login of its own, so anyone on the LAN can open it.
+apiVersion: v1
+kind: Service
+metadata:
+  name: gatus-nodeport
+  namespace: monitoring
+  labels:
+    app.kubernetes.io/name: gatus
+    app.kubernetes.io/instance: gatus
+spec:
+  type: NodePort
+  selector:
+    app.kubernetes.io/name: gatus
+    app.kubernetes.io/instance: gatus
+  ports:
+    - name: http
+      port: 80
+      targetPort: http
+      nodePort: 31270

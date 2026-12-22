@@ -1,0 +1,17 @@
+# homelab-showcase on a NodePort: http://<node-ip>:31300
+# Skips Traefik, so anyone on the LAN can open it.
+apiVersion: v1
+kind: Service
+metadata:
+  name: homelab-showcase-nodeport
+  namespace: homelab-showcase
+spec:
+  type: NodePort
+  selector:
+    app: homelab-showcase
+  ports:
+    - name: http
+      port: 80
+      targetPort: 8080
+      protocol: TCP
+      nodePort: 31300

@@ -1,0 +1,19 @@
+# Hubble UI on a NodePort: http://<node-ip>:31260
+# Skips the Traefik basicauth in hubble-ui-ingress.yaml, and Hubble UI has no
+# login of its own, so anyone on the LAN can open it.
+apiVersion: v1
+kind: Service
+metadata:
+  name: hubble-ui-nodeport
+  namespace: kube-system
+  labels:
+    k8s-app: hubble-ui
+spec:
+  type: NodePort
+  selector:
+    k8s-app: hubble-ui
+  ports:
+    - name: http
+      port: 80
+      targetPort: 8081
+      nodePort: 31260

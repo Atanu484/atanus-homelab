@@ -16,6 +16,10 @@ spec:
     - repoURL: https://github.com/Atanu484/atanus-homelab.git
       targetRevision: master
       ref: values
+      # The NodePort Service lives in this folder.
+      path: argocd/apps/pyroscope
+      directory:
+        exclude: '{application.yaml,values.yaml}'
   destination:
     server: https://kubernetes.default.svc
     # Same namespace as Loki and Tempo, so the endpoint is pyroscope.monitoring:4040.

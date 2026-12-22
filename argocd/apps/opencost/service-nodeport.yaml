@@ -1,0 +1,21 @@
+# OpenCost UI on a NodePort: http://<node-ip>:31280
+# Skips the Traefik basicauth set on the chart's ingress (values.yaml), and the
+# OpenCost UI has no login of its own, so anyone on the LAN can open it.
+apiVersion: v1
+kind: Service
+metadata:
+  name: opencost-ui-nodeport
+  namespace: opencost
+  labels:
+    app.kubernetes.io/name: opencost
+    app.kubernetes.io/instance: opencost
+spec:
+  type: NodePort
+  selector:
+    app.kubernetes.io/name: opencost
+    app.kubernetes.io/instance: opencost
+  ports:
+    - name: http-ui
+      port: 9090
+      targetPort: 9090
+      nodePort: 31280

@@ -1,0 +1,22 @@
+# Pyroscope UI on a NodePort: http://<node-ip>:31290
+# Pyroscope has no login of its own, so anyone on the LAN can open it.
+# Only the HTTP/UI port is exposed, not the gRPC or raft ports.
+apiVersion: v1
+kind: Service
+metadata:
+  name: pyroscope-nodeport
+  namespace: monitoring
+  labels:
+    app.kubernetes.io/name: pyroscope
+    app.kubernetes.io/instance: pyroscope
+spec:
+  type: NodePort
+  selector:
+    app.kubernetes.io/name: pyroscope
+    app.kubernetes.io/instance: pyroscope
+    app.kubernetes.io/component: all
+  ports:
+    - name: http2
+      port: 4040
+      targetPort: http2
+      nodePort: 31290

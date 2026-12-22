@@ -16,6 +16,10 @@ spec:
     - repoURL: https://github.com/Atanu484/atanus-homelab.git
       targetRevision: master
       ref: values
+      # The NodePort Service lives in this folder.
+      path: argocd/apps/opencost
+      directory:
+        exclude: '{application.yaml,values.yaml}'
   destination:
     server: https://kubernetes.default.svc
     namespace: opencost
