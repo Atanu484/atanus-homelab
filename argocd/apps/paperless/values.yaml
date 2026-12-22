@@ -13,7 +13,7 @@ controllers:
       redis:
         image:
           repository: docker.io/library/redis
-          tag: 7-alpine
+          tag: 8-alpine
         ports:
           - name: redis
             containerPort: 6379
