@@ -29,6 +29,7 @@ Everything is deployed through [ArgoCD](https://argo-cd.readthedocs.io/) using t
 | <img src="https://cdn.jsdelivr.net/gh/walkxcode/dashboard-icons/png/cilium.png" width="18"> [Cilium](https://cilium.io/) | eBPF-based CNI — networking, network policy, and Hubble observability |
 | <img src="https://cdn.jsdelivr.net/gh/walkxcode/dashboard-icons/png/traefik.png" width="18"> [Traefik](https://traefik.io/) | Handles all ingress and terminates TLS |
 | <img src="https://cdn.jsdelivr.net/gh/walkxcode/dashboard-icons/png/cert-manager.png" width="18"> [cert-manager](https://cert-manager.io/) | Auto-renews TLS certs, forget it exists |
+| <img src="https://cdn.jsdelivr.net/gh/walkxcode/dashboard-icons/png/cert-manager.png" width="18"> [trust-manager](https://cert-manager.io/docs/trust/trust-manager/) | Distributes CA trust bundles (the homelab CA, public CAs) to namespaces as ConfigMaps. Operator only, bundles are added per need |
 | <img src="https://cdn.jsdelivr.net/gh/walkxcode/dashboard-icons/png/kubernetes.png" width="18"> [Sealed Secrets](https://github.com/bitnami-labs/sealed-secrets) | Lets me commit encrypted secrets to Git safely |
 | <img src="https://cdn.jsdelivr.net/gh/walkxcode/dashboard-icons/png/coredns.png" width="18"> [CoreDNS](https://coredns.io/) | Cluster DNS with some custom overrides |
 

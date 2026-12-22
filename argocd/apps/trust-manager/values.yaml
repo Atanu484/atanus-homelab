@@ -1,0 +1,31 @@
+# trust-manager: distributes CA trust bundles (a `Bundle` resource) as ConfigMaps
+# into the namespaces you choose, so workloads can trust the homelab CA and/or the
+# public CA set without baking certs into images.
+#
+# This installs the operator only. Bundles are declared separately, next to
+# whatever needs them. It runs in the cert-manager namespace because that is its
+# default "trust namespace": Secrets and ConfigMaps used as Bundle sources must
+# live there (the homelab-ca Secret from cert-issuers already does).
+#
+# Its webhook certificate comes from a self-signed Issuer that the chart creates
+# through cert-manager, so cert-manager has to be healthy first.
+
+resources:
+  requests:
+    cpu: 10m
+    memory: 32Mi
+  limits:
+    memory: 128Mi
+
+app:
+  metrics:
+    service:
+      servicemonitor:
+        enabled: true
+        # The chart default of 10s is far more often than a trust operator needs.
+        interval: 60s
+        scrapeTimeout: 10s
+        # The monitoring Prometheus only selects ServiceMonitors labelled
+        # release=monitoring.
+        labels:
+          release: monitoring
