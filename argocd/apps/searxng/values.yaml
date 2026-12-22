@@ -1,0 +1,28 @@
+controllers:
+  main:
+    containers:
+      main:
+        image:
+          repository: searxng/searxng
+          tag: latest
+        ports:
+          - name: http
+            containerPort: 8080
+
+service:
+  main:
+    controller: main
+    type: NodePort
+    ports:
+      http:
+        port: 8080
+        nodePort: 31160
+
+persistence:
+  config:
+    type: persistentVolumeClaim
+    storageClass: longhorn
+    accessMode: ReadWriteOnce
+    size: 1Gi
+    globalMounts:
+      - path: /etc/searxng

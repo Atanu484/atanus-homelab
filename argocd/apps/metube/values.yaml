@@ -1,0 +1,28 @@
+controllers:
+  main:
+    containers:
+      main:
+        image:
+          repository: ghcr.io/alexta69/metube
+          tag: latest
+        ports:
+          - name: http
+            containerPort: 8081
+
+service:
+  main:
+    controller: main
+    type: NodePort
+    ports:
+      http:
+        port: 8081
+        nodePort: 31100
+
+persistence:
+  downloads:
+    type: persistentVolumeClaim
+    storageClass: longhorn
+    accessMode: ReadWriteOnce
+    size: 50Gi
+    globalMounts:
+      - path: /downloads

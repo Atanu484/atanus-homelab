@@ -1,0 +1,28 @@
+controllers:
+  main:
+    containers:
+      main:
+        image:
+          repository: neosmemo/memos
+          tag: stable
+        ports:
+          - name: http
+            containerPort: 5230
+
+service:
+  main:
+    controller: main
+    type: NodePort
+    ports:
+      http:
+        port: 5230
+        nodePort: 31120
+
+persistence:
+  data:
+    type: persistentVolumeClaim
+    storageClass: longhorn
+    accessMode: ReadWriteOnce
+    size: 5Gi
+    globalMounts:
+      - path: /var/opt/memos

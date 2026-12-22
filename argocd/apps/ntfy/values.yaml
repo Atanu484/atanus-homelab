@@ -1,0 +1,36 @@
+controllers:
+  main:
+    containers:
+      main:
+        image:
+          repository: binwiederhier/ntfy
+          tag: latest
+        args: ["serve"]
+        ports:
+          - name: http
+            containerPort: 80
+
+service:
+  main:
+    controller: main
+    type: NodePort
+    ports:
+      http:
+        port: 80
+        nodePort: 31130
+
+persistence:
+  cache:
+    type: persistentVolumeClaim
+    storageClass: longhorn
+    accessMode: ReadWriteOnce
+    size: 2Gi
+    globalMounts:
+      - path: /var/cache/ntfy
+  config:
+    type: persistentVolumeClaim
+    storageClass: longhorn
+    accessMode: ReadWriteOnce
+    size: 1Gi
+    globalMounts:
+      - path: /etc/ntfy

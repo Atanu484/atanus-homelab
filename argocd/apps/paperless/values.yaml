@@ -1,0 +1,49 @@
+controllers:
+  main:
+    containers:
+      main:
+        image:
+          repository: ghcr.io/paperless-ngx/paperless-ngx
+          tag: latest
+        ports:
+          - name: http
+            containerPort: 8000
+      # Paperless needs a Redis broker and exits at startup without one. It
+      # looks on localhost:6379 by default, so a sidecar needs no extra config.
+      redis:
+        image:
+          repository: docker.io/library/redis
+          tag: 7-alpine
+        ports:
+          - name: redis
+            containerPort: 6379
+
+service:
+  main:
+    controller: main
+    type: NodePort
+    ports:
+      http:
+        port: 8000
+        nodePort: 31090
+
+# advancedMounts keeps these volumes out of the Redis sidecar
+persistence:
+  data:
+    type: persistentVolumeClaim
+    storageClass: longhorn
+    accessMode: ReadWriteOnce
+    size: 10Gi
+    advancedMounts:
+      main:
+        main:
+          - path: /usr/src/paperless/data
+  media:
+    type: persistentVolumeClaim
+    storageClass: longhorn
+    accessMode: ReadWriteOnce
+    size: 50Gi
+    advancedMounts:
+      main:
+        main:
+          - path: /usr/src/paperless/media

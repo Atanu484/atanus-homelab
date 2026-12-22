@@ -1,0 +1,29 @@
+controllers:
+  main:
+    containers:
+      main:
+        image:
+          repository: svenstaro/miniserve
+          tag: latest
+        args: ["/data"]
+        ports:
+          - name: http
+            containerPort: 8080
+
+service:
+  main:
+    controller: main
+    type: NodePort
+    ports:
+      http:
+        port: 8080
+        nodePort: 31150
+
+persistence:
+  data:
+    type: persistentVolumeClaim
+    storageClass: longhorn
+    accessMode: ReadWriteOnce
+    size: 20Gi
+    globalMounts:
+      - path: /data
