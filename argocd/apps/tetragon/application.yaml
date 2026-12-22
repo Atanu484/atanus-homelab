@@ -1,0 +1,33 @@
+apiVersion: argoproj.io/v1alpha1
+kind: Application
+metadata:
+  name: tetragon
+  namespace: argocd
+spec:
+  project: default
+  sources:
+    - repoURL: https://helm.cilium.io/
+      chart: tetragon
+      targetRevision: 1.8.0
+      helm:
+        releaseName: tetragon
+        valueFiles:
+          - $values/argocd/apps/tetragon/values.yaml
+    - repoURL: https://github.com/Atanu484/atanus-homelab.git
+      targetRevision: master
+      ref: values
+  destination:
+    server: https://kubernetes.default.svc
+    namespace: tetragon
+  syncPolicy:
+    automated:
+      prune: true
+      selfHeal: true
+    # Talos enforces Pod Security Admission. The Tetragon agent runs on the host
+    # network with a privileged init container, SYS_ADMIN and host paths
+    # (/sys/fs/bpf, /proc), so its namespace has to be privileged.
+    managedNamespaceMetadata:
+      labels:
+        pod-security.kubernetes.io/enforce: privileged
+    syncOptions:
+      - CreateNamespace=true

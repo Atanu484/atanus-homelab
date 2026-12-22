@@ -1,0 +1,24 @@
+# Tetragon is an eBPF runtime security agent (a Cilium sub-project). It has no
+# web UI of its own: events are JSON, printed to the stdout of the
+# "export-stdout" container in each tetragon pod:
+#   kubectl -n tetragon logs ds/tetragon -c export-stdout
+# Metrics (below) show up in Prometheus/Grafana.
+#
+# With no TracingPolicy installed it only records process exec/exit. It does not
+# block anything until a TracingPolicy with an enforcement action is applied.
+
+tetragon:
+  prometheus:
+    serviceMonitor:
+      enabled: true
+      extraLabels:
+        # kube-prometheus-stack (release "monitoring") only selects ServiceMonitors
+        # that carry this label.
+        release: monitoring
+
+tetragonOperator:
+  prometheus:
+    serviceMonitor:
+      enabled: true
+      extraLabels:
+        release: monitoring

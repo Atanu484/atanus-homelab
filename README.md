@@ -61,6 +61,7 @@ Everything is deployed through [ArgoCD](https://argo-cd.readthedocs.io/) using t
 | <img src="https://cdn.jsdelivr.net/gh/walkxcode/dashboard-icons/png/keycloak.png" width="18"> [Keycloak](https://www.keycloak.org/) | SSO for everything — OIDC, SAML, the lot |
 | <img src="https://cdn.jsdelivr.net/gh/walkxcode/dashboard-icons/png/vaultwarden.png" width="18"> [Vaultwarden](https://github.com/dani-garcia/vaultwarden) | Self-hosted Bitwarden, been using it for years |
 | <img src="https://cdn.jsdelivr.net/gh/walkxcode/dashboard-icons/png/kubernetes.png" width="18"> [Falco](https://falco.org/) | Runtime security, alerts on sketchy syscalls |
+| <img src="https://cdn.jsdelivr.net/gh/walkxcode/dashboard-icons/png/kubernetes.png" width="18"> [Tetragon](https://tetragon.io/) | eBPF process and syscall visibility (no web UI; events in pod logs, metrics in Prometheus) |
 | <img src="https://cdn.jsdelivr.net/gh/walkxcode/dashboard-icons/png/kubernetes.png" width="18"> [Trivy](https://trivy.dev/) | Container & workload scanning (CVEs, misconfig, secrets); reports as CRDs + CI on this repo |
 
 ### Cluster Management
