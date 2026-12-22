@@ -16,6 +16,9 @@ spec:
     - repoURL: https://github.com/Atanu484/atanus-homelab.git
       targetRevision: master
       ref: values
+      path: argocd/apps/paperless
+      directory:
+        exclude: '{application.yaml,values.yaml}'
   destination:
     server: https://kubernetes.default.svc
     namespace: productivity

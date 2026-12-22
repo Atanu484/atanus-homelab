@@ -8,6 +8,13 @@ controllers:
           # Set explicitly: a Deployment first created with :latest keeps its
           # defaulted Always policy when the tag is later pinned.
           pullPolicy: IfNotPresent
+        env:
+          # Paperless 3.x refuses to start without its own secret key
+          PAPERLESS_SECRET_KEY:
+            valueFrom:
+              secretKeyRef:
+                name: paperless-secret
+                key: secret-key
         ports:
           - name: http
             containerPort: 8000
