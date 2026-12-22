@@ -1,0 +1,17 @@
+# Radar (https://radarhq.io) is a read-mostly Kubernetes UI: topology, event
+# timeline, resource browser, and GitOps views for Argo CD / Flux.
+#
+# The ingress is defined in ingress.yaml (Traefik + basicauth) rather than in
+# the chart, same as the other apps in this repo, so chart ingress stays off.
+#
+# The chart's defaults are deliberately left alone: out of the box Radar gets
+# cluster-wide read access without Secrets, and write-capable features are
+# opt-in. Do not enable these unless you need them, because the UI has no
+# authentication beyond the basicauth in front of it:
+#   rbac.secrets       read Secrets
+#   rbac.podExec       exec into pods
+#   rbac.portForward   port-forward from the UI
+#   rbac.helm          install/upgrade/roll back/uninstall Helm releases
+#                      (broad write access, implies Secret access)
+# Check the chart's values for the exact key names of the pinned version
+# before setting any of them.

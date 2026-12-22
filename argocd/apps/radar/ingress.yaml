@@ -1,0 +1,23 @@
+apiVersion: networking.k8s.io/v1
+kind: Ingress
+metadata:
+  name: radar
+  namespace: radar
+  annotations:
+    traefik.ingress.kubernetes.io/router.entrypoints: web
+    # Radar has no login of its own and can read cluster state, so keep it
+    # behind the shared basicauth middleware.
+    traefik.ingress.kubernetes.io/router.middlewares: traefik-basicauth@kubernetescrd
+spec:
+  ingressClassName: traefik
+  rules:
+    - host: radar.atanuslab.xyz
+      http:
+        paths:
+          - path: /
+            pathType: Prefix
+            backend:
+              service:
+                name: radar
+                port:
+                  number: 9280

@@ -1,0 +1,30 @@
+apiVersion: argoproj.io/v1alpha1
+kind: Application
+metadata:
+  name: radar
+  namespace: argocd
+spec:
+  project: default
+  sources:
+    - repoURL: https://skyhook-io.github.io/helm-charts
+      chart: radar
+      targetRevision: 1.24.1
+      helm:
+        releaseName: radar
+        valueFiles:
+          - $values/argocd/apps/radar/values.yaml
+    - repoURL: https://github.com/Atanu484/atanus-homelab.git
+      targetRevision: master
+      ref: values
+      path: argocd/apps/radar
+      directory:
+        exclude: '{application.yaml,values.yaml}'
+  destination:
+    server: https://kubernetes.default.svc
+    namespace: radar
+  syncPolicy:
+    automated:
+      prune: true
+      selfHeal: true
+    syncOptions:
+      - CreateNamespace=true
