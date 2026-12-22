@@ -1,6 +1,6 @@
 image:
   repository: vaultwarden/server
-  tag: latest
+  tag: "1.38.0"
 
 domain: "https://vault.atanuslab.xyz"
 

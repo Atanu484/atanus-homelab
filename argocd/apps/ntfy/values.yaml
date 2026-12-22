@@ -4,7 +4,7 @@ controllers:
       main:
         image:
           repository: binwiederhier/ntfy
-          tag: latest
+          tag: "v2.38.4"
         args: ["serve"]
         ports:
           - name: http

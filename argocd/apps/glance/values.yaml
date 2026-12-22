@@ -4,7 +4,7 @@ controllers:
       main:
         image:
           repository: glanceapp/glance
-          tag: latest
+          tag: "v0.8.8"
         ports:
           - name: http
             containerPort: 8080

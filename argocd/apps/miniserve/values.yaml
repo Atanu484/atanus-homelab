@@ -4,7 +4,7 @@ controllers:
       main:
         image:
           repository: svenstaro/miniserve
-          tag: latest
+          tag: "0.35.0"
         args: ["/data"]
         ports:
           - name: http

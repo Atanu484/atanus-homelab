@@ -4,7 +4,7 @@ controllers:
       main:
         image:
           repository: lscr.io/linuxserver/syncthing
-          tag: latest
+          tag: "2.2.0"
         ports:
           - name: http
             containerPort: 8384

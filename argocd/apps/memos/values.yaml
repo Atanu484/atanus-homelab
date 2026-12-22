@@ -4,7 +4,7 @@ controllers:
       main:
         image:
           repository: neosmemo/memos
-          tag: stable
+          tag: "26.11.3"
         ports:
           - name: http
             containerPort: 5230

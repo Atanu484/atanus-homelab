@@ -4,7 +4,7 @@ controllers:
       main:
         image:
           repository: kanboard/kanboard
-          tag: latest
+          tag: "v1.2.60"
         ports:
           - name: http
             containerPort: 80
