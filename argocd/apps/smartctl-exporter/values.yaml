@@ -1,0 +1,67 @@
+# smartctl-exporter: SMART disk health metrics, one exporter pod per node.
+#
+# Each pod runs privileged and mounts the host's /dev so smartctl can read the
+# NVMe and SATA drives. The monitoring namespace is already privileged (for
+# node-exporter), so it needs no extra Pod Security labels. The chart's default
+# toleration (NoSchedule/Exists) also puts a pod on the control-plane node and on
+# nodes that tuppr has tainted while they wait for an upgrade.
+
+fullnameOverride: smartctl-exporter
+
+# The chart's only RBAC is a RoleBinding to a PodSecurityPolicy ClusterRole.
+# PSP was removed in Kubernetes 1.25, so that binding would point at nothing.
+rbac:
+  create: false
+
+resources:
+  requests:
+    cpu: 10m
+    memory: 32Mi
+  limits:
+    memory: 128Mi
+
+serviceMonitor:
+  enabled: true
+  # The exporter only re-reads the disks every 120s (--smartctl.interval), so
+  # scraping faster just repeats the same values.
+  interval: 120s
+  # The monitoring Prometheus only selects ServiceMonitors and PrometheusRules
+  # labelled release=monitoring.
+  extraLabels:
+    release: monitoring
+
+prometheusRules:
+  enabled: true
+  extraLabels:
+    release: monitoring
+  rules:
+    # Off for now: a link running below its maximum speed is normal on mini-PC
+    # M.2 slots, so this would fire permanently. Turn it on if you want it.
+    smartCTLDInterfaceSlow:
+      enabled: false
+    # Drives in small boxes briefly touch 60C under load; only alert if it stays.
+    smartCTLDDeviceTemperature:
+      for: 10m
+    # NVMe wear: "Percentage Used" is the drive's own estimate of life consumed.
+    smartCTLDeviceWearHigh:
+      enabled: true
+      alert: SmartCTLDeviceWearHigh
+      expr: smartctl_device_percentage_used > 80
+      for: 1h
+      annotations:
+        summary: Device has used more than 80% of its rated endurance
+        description: Device {{ $labels.device }} on instance {{ $labels.instance }} has used {{ $value }}% of its rated endurance
+      labels:
+        severity: warning
+    # SATA/ATA drives: any reallocated, pending or uncorrectable sector is the
+    # classic early sign that a spinning disk is starting to fail.
+    smartCTLDeviceBadSectors:
+      enabled: true
+      alert: SmartCTLDeviceBadSectors
+      expr: smartctl_device_attribute{attribute_name=~"Reallocated_Sector_Ct|Current_Pending_Sector|Offline_Uncorrectable", attribute_value_type="raw"} > 0
+      for: 5m
+      annotations:
+        summary: Device has bad or reallocated sectors
+        description: Device {{ $labels.device }} on instance {{ $labels.instance }} reports {{ $value }} for {{ $labels.attribute_name }}
+      labels:
+        severity: critical

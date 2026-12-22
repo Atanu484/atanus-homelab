@@ -53,6 +53,7 @@ Everything is deployed through [ArgoCD](https://argo-cd.readthedocs.io/) using t
 | <img src="https://cdn.jsdelivr.net/gh/walkxcode/dashboard-icons/png/uptime-kuma.png" width="18"> [Uptime Kuma](https://github.com/louislam/uptime-kuma) | Keeps an eye on all my services |
 | <img src="https://cdn.jsdelivr.net/gh/walkxcode/dashboard-icons/png/gatus.png" width="18"> [Gatus](https://gatus.io/) | Config-as-code status page, probes services in-cluster and through ingress |
 | <img src="https://cdn.jsdelivr.net/gh/walkxcode/dashboard-icons/png/kubernetes.png" width="18"> [PMM](https://www.percona.com/software/database-tools/percona-monitoring-and-management) | Database monitoring |
+| <img src="https://cdn.jsdelivr.net/gh/walkxcode/dashboard-icons/png/kubernetes.png" width="18"> [smartctl-exporter](https://github.com/prometheus-community/smartctl_exporter) | SMART disk health from every node's NVMe/SATA drives, with alerts for failing drives. Privileged DaemonSet, metrics only (no web UI) |
 
 ### Security & Identity
 
