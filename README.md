@@ -108,7 +108,6 @@ Everything is deployed through [ArgoCD](https://argo-cd.readthedocs.io/) using t
 | App | What it does |
 |-----|-------------|
 | <img src="https://cdn.jsdelivr.net/gh/walkxcode/dashboard-icons/png/homepage.png" width="18"> [Homepage](https://gethomepage.dev/) | Main dashboard, shows status of everything |
-| <img src="https://cdn.jsdelivr.net/gh/walkxcode/dashboard-icons/png/homarr.png" width="18"> [Homarr](https://homarr.dev/) | Another dashboard, I haven't picked one yet |
 | <img src="https://cdn.jsdelivr.net/gh/walkxcode/dashboard-icons/png/glance.png" width="18"> [Glance](https://github.com/glanceapp/glance) | Feed dashboard — news, weather, stocks |
 
 ### Just for fun

@@ -675,14 +675,6 @@ data:
 
             <div class="service-card c-apps" data-cat="apps">
               <div class="card-top">
-                <div class="svc-icon"><img src="https://cdn.jsdelivr.net/gh/walkxcode/dashboard-icons/png/homarr.png" alt="" onerror="this.parentElement.innerHTML='<span class=fallback>📱</span>'"></div>
-                <div class="svc-meta"><div class="svc-name">Homarr</div><span class="svc-cat">Apps</span></div>
-              </div>
-              <div class="svc-desc">Alternative to Homepage — more visual and widget-based. Running both while I decide which I prefer; encrypted DB via Sealed Secret.</div>
-            </div>
-
-            <div class="service-card c-apps" data-cat="apps">
-              <div class="card-top">
                 <div class="svc-icon"><img src="https://cdn.jsdelivr.net/gh/walkxcode/dashboard-icons/png/minecraft.png" alt="" onerror="this.parentElement.innerHTML='<span class=fallback>🎮</span>'"></div>
                 <div class="svc-meta"><div class="svc-name">Minecraft Server</div><span class="svc-cat">Apps</span></div>
               </div>
