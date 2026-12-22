@@ -1,0 +1,22 @@
+# The chart's Service only supports type/port (no nodePort), so the NodePort is
+# a separate Service, same as Goldilocks. Reach Radar at http://<node-ip>:31060.
+# NOTE: this path skips the Traefik basicauth in ingress.yaml, and Radar has no
+# login of its own, so anyone on the LAN can open it (read-only, see values.yaml).
+apiVersion: v1
+kind: Service
+metadata:
+  name: radar-nodeport
+  namespace: radar
+  labels:
+    app.kubernetes.io/name: radar
+    app.kubernetes.io/instance: radar
+spec:
+  type: NodePort
+  selector:
+    app.kubernetes.io/name: radar
+    app.kubernetes.io/instance: radar
+  ports:
+    - name: http
+      port: 9280
+      targetPort: http
+      nodePort: 31060
