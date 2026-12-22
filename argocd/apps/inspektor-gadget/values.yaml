@@ -1,0 +1,19 @@
+# Inspektor Gadget: eBPF "gadgets" that show what a pod is really doing (files
+# opened, DNS lookups, TCP connections, processes started, ...). It has no web UI.
+# The DaemonSet sits idle until you run a gadget with the kubectl plugin:
+#   brew install kubectl-gadget
+#   kubectl gadget run trace_dns -n productivity
+#   kubectl gadget run trace_open -n productivity --podname vaultwarden-0
+#
+# Talos uses the chart's default containerd socket (/run/containerd/containerd.sock).
+
+image:
+  # The tag is pinned by the chart version; no need to re-pull on every restart.
+  pullPolicy: IfNotPresent
+
+resources:
+  requests:
+    cpu: 50m
+    memory: 64Mi
+  limits:
+    memory: 512Mi

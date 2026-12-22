@@ -1,0 +1,25 @@
+# PostgreSQL for NetBox, run by the CloudNativePG operator. One instance: the
+# data is already replicated by Longhorn, and a second Postgres would cost RAM on
+# nodes that have little to spare. The operator creates the Secret netbox-db-app
+# (user "netbox") and the Service netbox-db-rw that the chart's
+# externalDatabase settings point at.
+apiVersion: postgresql.cnpg.io/v1
+kind: Cluster
+metadata:
+  name: netbox-db
+  namespace: netbox
+spec:
+  instances: 1
+  bootstrap:
+    initdb:
+      database: netbox
+      owner: netbox
+  storage:
+    size: 5Gi
+    storageClass: longhorn
+  resources:
+    requests:
+      cpu: 100m
+      memory: 256Mi
+    limits:
+      memory: 512Mi

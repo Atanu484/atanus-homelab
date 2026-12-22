@@ -1,0 +1,47 @@
+# Beyla: eBPF auto-instrumentation. A privileged host-PID DaemonSet that watches
+# HTTP/gRPC traffic of the apps on each node and turns it into traces and RED
+# metrics, with no change to the apps themselves.
+#
+# Traces go to Alloy over OTLP (alloy.monitoring:4317), which already forwards to
+# Tempo. Request rate/error/duration metrics are exposed for Prometheus.
+# The monitoring namespace is already privileged, so no extra Pod Security labels.
+
+# Only the app namespaces. The default ("*") would also instrument the
+# monitoring stack and kube-system, which is a lot of noise and CPU on 7.5Gi
+# nodes. Add a namespace to the list to trace it too.
+config:
+  data:
+    # Drop the chart's default network-metrics filter; this runs the
+    # application preset only.
+    filter: null
+    attributes:
+      kubernetes:
+        enable: true
+    discovery:
+      instrument:
+        - k8s_namespace: "{productivity,media,gitea,glance,homepage,automation,iam,portainer,radar,homelab-showcase}"
+    otel_traces_export:
+      endpoint: http://alloy.monitoring.svc:4317
+      protocol: grpc
+    # Beyla runs on the host network, so pick a port unlikely to clash with
+    # anything else bound on the node.
+    prometheus_export:
+      port: 9400
+      path: /metrics
+
+resources:
+  requests:
+    cpu: 50m
+    memory: 128Mi
+  limits:
+    memory: 768Mi
+
+service:
+  enabled: true
+
+serviceMonitor:
+  enabled: true
+  # The monitoring Prometheus only selects ServiceMonitors labelled
+  # release=monitoring.
+  additionalLabels:
+    release: monitoring

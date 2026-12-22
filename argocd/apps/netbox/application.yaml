@@ -1,0 +1,32 @@
+apiVersion: argoproj.io/v1alpha1
+kind: Application
+metadata:
+  name: netbox
+  namespace: argocd
+spec:
+  project: default
+  sources:
+    - repoURL: ghcr.io/netbox-community/netbox-chart
+      chart: netbox
+      targetRevision: 8.5.0
+      helm:
+        releaseName: netbox
+        valueFiles:
+          - $values/argocd/apps/netbox/values.yaml
+    # The database (CloudNativePG Cluster), the Valkey cache and the sealed
+    # secrets sit next to the chart as plain manifests.
+    - repoURL: https://github.com/Atanu484/atanus-homelab.git
+      targetRevision: master
+      ref: values
+      path: argocd/apps/netbox
+      directory:
+        exclude: '{application.yaml,values.yaml}'
+  destination:
+    server: https://kubernetes.default.svc
+    namespace: netbox
+  syncPolicy:
+    automated:
+      prune: true
+      selfHeal: true
+    syncOptions:
+      - CreateNamespace=true

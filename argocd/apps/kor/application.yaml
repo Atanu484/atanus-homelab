@@ -1,0 +1,27 @@
+apiVersion: argoproj.io/v1alpha1
+kind: Application
+metadata:
+  name: kor
+  namespace: argocd
+spec:
+  project: default
+  sources:
+    - repoURL: https://yonahd.github.io/kor
+      chart: kor
+      targetRevision: 0.3.0
+      helm:
+        releaseName: kor
+        valueFiles:
+          - $values/argocd/apps/kor/values.yaml
+    - repoURL: https://github.com/Atanu484/atanus-homelab.git
+      targetRevision: master
+      ref: values
+  destination:
+    server: https://kubernetes.default.svc
+    namespace: kor
+  syncPolicy:
+    automated:
+      prune: true
+      selfHeal: true
+    syncOptions:
+      - CreateNamespace=true

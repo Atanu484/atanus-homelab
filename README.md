@@ -55,6 +55,9 @@ Everything is deployed through [ArgoCD](https://argo-cd.readthedocs.io/) using t
 | <img src="https://cdn.jsdelivr.net/gh/walkxcode/dashboard-icons/png/gatus.png" width="18"> [Gatus](https://gatus.io/) | Config-as-code status page, probes services in-cluster and through ingress |
 | <img src="https://cdn.jsdelivr.net/gh/walkxcode/dashboard-icons/png/kubernetes.png" width="18"> [PMM](https://www.percona.com/software/database-tools/percona-monitoring-and-management) | Database monitoring |
 | <img src="https://cdn.jsdelivr.net/gh/walkxcode/dashboard-icons/png/kubernetes.png" width="18"> [smartctl-exporter](https://github.com/prometheus-community/smartctl_exporter) | SMART disk health from every node's NVMe/SATA drives, with alerts for failing drives. Privileged DaemonSet, metrics only (no web UI) |
+| <img src="https://cdn.jsdelivr.net/gh/walkxcode/dashboard-icons/png/kubernetes.png" width="18"> [Kubeshark](https://kubeshark.com/) | Wireshark for the cluster: captures pod-to-pod traffic and decodes HTTP, DNS, gRPC. Only through the basicauth ingress (it shows payloads, so no NodePort); noisy system namespaces are excluded |
+| <img src="https://cdn.jsdelivr.net/gh/walkxcode/dashboard-icons/png/kubernetes.png" width="18"> [Beyla](https://grafana.com/oss/beyla-ebpf/) | Traces and RED metrics for the app namespaces via eBPF, no code changes. Traces go to Tempo through Alloy. Privileged DaemonSet, metrics only |
+| <img src="https://cdn.jsdelivr.net/gh/walkxcode/dashboard-icons/png/kubernetes.png" width="18"> [Inspektor Gadget](https://inspektor-gadget.io/) | Watch what a pod really does (files opened, DNS lookups, TCP connections, syscalls) with `kubectl gadget run`. Privileged DaemonSet, no web UI |
 
 ### Security & Identity
 
@@ -65,6 +68,7 @@ Everything is deployed through [ArgoCD](https://argo-cd.readthedocs.io/) using t
 | <img src="https://cdn.jsdelivr.net/gh/walkxcode/dashboard-icons/png/kubernetes.png" width="18"> [Falco](https://falco.org/) | Runtime security, alerts on sketchy syscalls |
 | <img src="https://cdn.jsdelivr.net/gh/walkxcode/dashboard-icons/png/kubernetes.png" width="18"> [Tetragon](https://tetragon.io/) | eBPF process and syscall visibility (no web UI; events in pod logs, metrics in Prometheus) |
 | <img src="https://cdn.jsdelivr.net/gh/walkxcode/dashboard-icons/png/kubernetes.png" width="18"> [Trivy](https://trivy.dev/) | Container & workload scanning (CVEs, misconfig, secrets); reports as CRDs + CI on this repo |
+| <img src="https://cdn.jsdelivr.net/gh/walkxcode/dashboard-icons/png/kubernetes.png" width="18"> [Kubescape](https://kubescape.io/) | Weekly score against the NSA and MITRE benchmarks; the report is in the job's logs (so in Loki). Read-only, never changes anything |
 
 ### Cluster Management
 
@@ -77,6 +81,9 @@ Everything is deployed through [ArgoCD](https://argo-cd.readthedocs.io/) using t
 | <img src="https://cdn.jsdelivr.net/gh/walkxcode/dashboard-icons/png/kubernetes.png" width="18"> [Metrics Server](https://github.com/kubernetes-sigs/metrics-server) | Needed for `kubectl top` and HPA |
 | <img src="https://cdn.jsdelivr.net/gh/walkxcode/dashboard-icons/png/portainer.png" width="18"> [Portainer](https://www.portainer.io/) | GUI for when I don't feel like typing kubectl |
 | <img src="https://cdn.jsdelivr.net/gh/walkxcode/dashboard-icons/png/kubernetes.png" width="18"> [Radar](https://radarhq.io/) | Kubernetes UI: topology, event timeline and live traffic, plus Argo CD views. Read-only RBAC, behind basicauth |
+| <img src="https://cdn.jsdelivr.net/gh/walkxcode/dashboard-icons/png/kubernetes.png" width="18"> [Popeye](https://popeyecli.io/) | Weekly report card for the cluster (bad probes, missing limits, dangling references), in the job's logs. Read-only |
+| <img src="https://cdn.jsdelivr.net/gh/walkxcode/dashboard-icons/png/kubernetes.png" width="18"> [Kor](https://github.com/yonahd/kor) | Finds leftover ConfigMaps, Secrets, PVCs and other objects nothing uses. Counts of unused objects are exported to Prometheus; deleting stays manual |
+| <img src="https://cdn.jsdelivr.net/gh/walkxcode/dashboard-icons/png/kubernetes.png" width="18"> [netshoot](https://github.com/nicolaka/netshoot) | A toolbox pod with `tcpdump`, `dig`, `iperf3` and friends: `kubectl -n netshoot exec -it deploy/netshoot -- bash` |
 | <img src="https://cdn.jsdelivr.net/gh/walkxcode/dashboard-icons/png/renovate.png" width="18"> [Renovate](https://github.com/renovatebot/renovate) | Opens PRs whenever a Helm chart has a new version |
 
 ### Productivity
@@ -105,6 +112,7 @@ Everything is deployed through [ArgoCD](https://argo-cd.readthedocs.io/) using t
 |-----|-------------|
 | <img src="https://cdn.jsdelivr.net/gh/walkxcode/dashboard-icons/png/gitea.png" width="18"> [Gitea](https://gitea.io/) | Self-hosted Git, mirror of my GitHub repos |
 | <img src="https://cdn.jsdelivr.net/gh/walkxcode/dashboard-icons/png/ntfy.png" width="18"> [ntfy](https://ntfy.sh/) | Push notifications — alerts, cronjob failures, etc |
+| <img src="https://cdn.jsdelivr.net/gh/walkxcode/dashboard-icons/png/netbox.png" width="18"> [NetBox](https://netboxlabs.com/oss/netbox/) | Source of truth for IP addresses, devices and cabling. Postgres runs under CloudNativePG, with a small Valkey for the cache and queue. Needs a login |
 
 ### Dashboards
 
@@ -127,11 +135,15 @@ atanus-homelab/
 │   └── apps/               # one file per app (includes trivy-operator for in-cluster scanning)
 │       └── argocd.yaml     # Argo CD self-management (Argo deploys itself from Helm)
 ├── talos/                  # Talos machine-config patches (applied with talosctl, see talos/README.md)
-├── .github/workflows/      # CI: Renovate (daily), Trivy (push/PR + weekly)
+├── scripts/
+│   └── render-apps.sh      # renders every app's Helm chart to plain manifests (used by the Pluto workflow)
+├── .github/workflows/      # CI: Renovate (daily), Trivy (push/PR + weekly), Pluto, Argo CD diff preview
 ├── coredns.yaml            # custom CoreDNS config
 └── renovate.json           # Renovate config
 ```
 
 The whole thing is driven by ArgoCD's App-of-Apps pattern. You apply `root-app.yaml` once, and ArgoCD takes it from there — syncing, pruning, and healing automatically. Adding a new app is just dropping a new file in `argocd/apps/`.
+
+**Checks before merging:** two workflows watch pull requests. [argocd-diff-preview](https://github.com/dag-andersen/argocd-diff-preview) spins up a throw-away kind cluster and comments on each PR with exactly what would change in the cluster (skipped for Renovate PRs that auto-merge within seconds; Talos/Kubernetes bumps do get one). [Pluto](https://github.com/FairwindsOps/pluto) renders every app and fails the PR when an API would be removed by the Kubernetes version a tuppr bump upgrades to; the same check also runs every Monday against the *next* minor version as an early warning. Both only read the repo, they never touch the real cluster.
 
 **Argo CD self-management:** The `argocd` app in `argocd/apps/argocd.yaml` deploys Argo CD from the official Helm chart so Argo CD manages its own workloads (server, repo-server, controller, redis). That file is also the **GitOps export of manual config**: server NodePort (30110/30111), `argocd-cm` (url, timeouts, resource exclusions for Cilium/Kyverno/cert-manager, ignore diffs), `argocd-cmd-params-cm` (e.g. leader election), and `argocd-rbac-cm` (policy, scopes). Repo credentials (private Git repos) and the admin password stay in-cluster in Secrets; use Sealed Secrets or document them locally if you need to recreate. After you push, sync the root-app so it creates the `argocd` Application, which then syncs the chart.

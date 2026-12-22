@@ -1,0 +1,28 @@
+# Popeye: a weekly report card for the cluster (unused or misconfigured
+# resources, missing probes/limits, dangling references, ...).
+# Read it from the job logs or in Grafana/Loki:
+#   kubectl -n popeye logs job/$(kubectl -n popeye get jobs -o name | tail -1 | cut -d/ -f2)
+#   Loki: {namespace="popeye"}
+# For a run on demand from your laptop instead:  brew install derailed/popeye/popeye && popeye -A
+apiVersion: argoproj.io/v1alpha1
+kind: Application
+metadata:
+  name: popeye
+  namespace: argocd
+spec:
+  project: default
+  source:
+    repoURL: https://github.com/Atanu484/atanus-homelab.git
+    targetRevision: master
+    path: argocd/apps/popeye
+    directory:
+      exclude: 'application.yaml'
+  destination:
+    server: https://kubernetes.default.svc
+    namespace: popeye
+  syncPolicy:
+    automated:
+      prune: true
+      selfHeal: true
+    syncOptions:
+      - CreateNamespace=true

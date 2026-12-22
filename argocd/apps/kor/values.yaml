@@ -1,0 +1,37 @@
+# Kor: finds ConfigMaps, Secrets, PVCs, Services, ... that nothing uses.
+#
+# Runs as a long-lived exporter: it scans the cluster and exposes the unused
+# resources as Prometheus metrics (kor_resources_unused...), so they can be
+# graphed in Grafana. There is no web UI. For a one-off list from your laptop:
+#   brew install kor && kor all --namespace productivity
+#
+# The chart's RBAC gives the exporter read access to Secrets (it has to, to tell
+# which ones are unused). It only reads their names and references, but it is a
+# cluster-wide read grant, so keep this namespace tidy.
+
+cronJob:
+  # The exporter below covers it; the CronJob is the Slack-report alternative.
+  enabled: false
+
+prometheusExporter:
+  enabled: true
+  deployment:
+    image:
+      repository: yonahdissen/kor
+      # The chart defaults to :latest.
+      tag: v0.8.0
+    imagePullPolicy: IfNotPresent
+    resources:
+      requests:
+        cpu: 20m
+        memory: 64Mi
+      limits:
+        memory: 256Mi
+  serviceMonitor:
+    enabled: true
+    # The monitoring Prometheus only selects ServiceMonitors labelled
+    # release=monitoring.
+    labels:
+      release: monitoring
+    interval: 5m
+    timeout: 60s

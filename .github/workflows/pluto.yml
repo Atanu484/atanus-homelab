@@ -1,0 +1,109 @@
+# Pluto: flags manifests that use a Kubernetes API the next version removes.
+#
+# Almost everything here is a Helm chart, so the Applications in Git say nothing
+# about the objects that get applied. scripts/render-apps.sh renders every app
+# the way Argo CD would, and Pluto then checks the result against a target version:
+#   - on a PR that changes argocd/apps/tuppr/ (a Talos or Kubernetes bump), against
+#     the Kubernetes version that PR would upgrade to, so a removed API blocks the
+#     merge before tuppr reboots any node;
+#   - every Monday, against the NEXT minor version, as an early warning;
+#   - on demand, against any version you type in.
+# Only APIs removed in the target version fail the run; deprecations are ignored.
+name: Pluto (removed Kubernetes APIs)
+on:
+  pull_request:
+    branches: [master]
+    paths:
+      - argocd/apps/tuppr/**
+      - scripts/render-apps.sh
+      - .github/workflows/pluto.yml
+  workflow_dispatch:
+    inputs:
+      target_version:
+        description: Kubernetes version to check against, e.g. v1.39.0 (default - the next minor after the tuppr version)
+        required: false
+  schedule:
+    - cron: "30 6 * * 1"
+
+permissions:
+  contents: read
+
+env:
+  # renovate: datasource=github-releases depName=FairwindsOps/pluto
+  PLUTO_VERSION: v5.24.7
+
+jobs:
+  pluto:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v7
+
+      - name: Work out the target version
+        id: target
+        env:
+          EVENT: ${{ github.event_name }}
+          INPUT: ${{ inputs.target_version }}
+        run: |
+          current=$(yq '.spec.kubernetes.version' argocd/apps/tuppr/kubernetesupgrade.yaml)
+          IFS=. read -r major minor _ <<<"${current#v}"
+          next="v${major}.$((minor + 1)).0"
+          if [ -n "$INPUT" ]; then
+            target=$INPUT
+          elif [ "$EVENT" = "pull_request" ]; then
+            target=$current        # the version this PR upgrades to
+          else
+            target=$next           # weekly / manual: look one minor ahead
+          fi
+          echo "target=$target" >> "$GITHUB_OUTPUT"
+          echo "Checking against Kubernetes $target (tuppr is at $current)"
+
+      - name: Install Pluto
+        run: |
+          version=${PLUTO_VERSION#v}
+          base="https://github.com/FairwindsOps/pluto/releases/download/${PLUTO_VERSION}"
+          curl -fsSLO "$base/pluto_${version}_linux_amd64.tar.gz"
+          curl -fsSLO "$base/checksums.txt"
+          grep " pluto_${version}_linux_amd64.tar.gz\$" checksums.txt | sha256sum -c -
+          tar -xzf "pluto_${version}_linux_amd64.tar.gz" pluto
+          sudo mv pluto /usr/local/bin/pluto
+          pluto version
+
+      - name: Render all apps
+        env:
+          TARGET: ${{ steps.target.outputs.target }}
+        run: ./scripts/render-apps.sh "$RUNNER_TEMP/rendered" "$TARGET" | tee render.log
+
+      - name: Check for APIs removed in the target version
+        env:
+          TARGET: ${{ steps.target.outputs.target }}
+        run: |
+          {
+            echo "## Pluto: APIs removed in Kubernetes $TARGET"
+            echo
+          } >> "$GITHUB_STEP_SUMMARY"
+
+          status=0
+          pluto detect-files -d "$RUNNER_TEMP/rendered" \
+            --target-versions "k8s=$TARGET" \
+            --only-show-removed --ignore-deprecations --ignore-unavailable-replacements \
+            -o wide | tee pluto.txt || status=$?
+
+          if [ "$status" -eq 0 ]; then
+            echo "Nothing in the rendered manifests uses an API removed in $TARGET." | tee -a "$GITHUB_STEP_SUMMARY"
+          else
+            { echo '```'; cat pluto.txt; echo '```'; } >> "$GITHUB_STEP_SUMMARY"
+          fi
+
+          # Charts that could not be rendered were NOT checked. Say so.
+          if [ -s "$RUNNER_TEMP/rendered/_render-failures.txt" ]; then
+            {
+              echo
+              echo "### Not checked (chart failed to render)"
+              sed 's/^/- /' "$RUNNER_TEMP/rendered/_render-failures.txt"
+            } >> "$GITHUB_STEP_SUMMARY"
+            echo "::warning::Some charts failed to render and were not checked; see the job summary."
+          fi
+
+          exit "$status"

@@ -1,0 +1,71 @@
+# Kubeshark: live view of the traffic between pods (HTTP, DNS, Postgres, Redis,
+# ...), including decrypted TLS. One privileged worker pod per node captures
+# packets; one hub collects them; the front is the web UI.
+#
+# It sees request and response bodies, so the UI is only exposed through the
+# Traefik basicauth ingress below. There is deliberately no NodePort (unlike most
+# other UIs here): that path would skip the login. Without the ingress, use
+#   kubectl -n kubeshark port-forward svc/kubeshark-front 8899:80
+
+tap:
+  # Don't phone home.
+  telemetry:
+    enabled: false
+
+  # No service mesh (Istio/Linkerd) here, so skip the extra privileges for it.
+  serviceMesh: false
+
+  # Infra namespaces are mostly Prometheus scrapes, log shipping and Longhorn
+  # replication, which would swamp the capture on small nodes. iam holds Keycloak,
+  # whose traffic carries logins and tokens. Capture is on for everything else.
+  # NOTE: Vaultwarden runs in "productivity" with other apps, so its traffic is
+  # captured; exclude that namespace as well if you don't want that.
+  excludedNamespaces:
+    - kube-system
+    - monitoring
+    - logging
+    - argocd
+    - longhorn-system
+    - falco
+    - tetragon
+    - trivy-system
+    - iam
+
+  # The chart's defaults (5Gi limit per container) would let a busy capture eat a
+  # whole 7.5Gi node. Sized for homelab traffic instead.
+  resources:
+    hub:
+      limits:
+        memory: 1Gi
+      requests:
+        memory: 128Mi
+    sniffer:
+      limits:
+        memory: 512Mi
+      requests:
+        memory: 128Mi
+    tracer:
+      limits:
+        memory: 512Mi
+      requests:
+        memory: 128Mi
+
+  ingress:
+    enabled: true
+    className: traefik
+    host: kubeshark.atanuslab.xyz
+    annotations:
+      traefik.ingress.kubernetes.io/router.entrypoints: web
+      # Kubeshark's own login is not set up, so keep it behind the shared
+      # basicauth middleware, same as Radar.
+      traefik.ingress.kubernetes.io/router.middlewares: traefik-basicauth@kubernetescrd
+
+  metrics:
+    serviceMonitor:
+      enabled: true
+      # The monitoring Prometheus only selects ServiceMonitors labelled
+      # release=monitoring.
+      labels:
+        release: monitoring
+      interval: 60s
+      scrapeTimeout: 10s

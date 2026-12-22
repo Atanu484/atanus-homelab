@@ -1,0 +1,76 @@
+# Argo CD diff preview: on each pull request, shows what would change in the
+# cluster. It starts a throw-away kind cluster with Argo CD, renders every
+# Application on the base and the PR branch (Helm charts included), and posts the
+# difference as a PR comment. Nothing touches the real cluster.
+#
+# Skipped for Renovate PRs that renovate-automerge.yml squash-merges seconds after
+# they open: nobody could read the comment in time. The Talos/Kubernetes bumps
+# (branch contains "siderolabs"), which stay manual, do get a diff.
+name: Argo CD diff preview
+on:
+  pull_request:
+    branches: [master]
+    paths:
+      - argocd/**
+      - .github/workflows/argocd-diff-preview.yml
+
+concurrency:
+  group: argocd-diff-preview-${{ github.event.pull_request.number }}
+  cancel-in-progress: true
+
+permissions:
+  contents: read
+  pull-requests: write
+
+env:
+  # renovate: datasource=docker depName=dagandersen/argocd-diff-preview
+  DIFF_PREVIEW_VERSION: v0.2.20
+
+jobs:
+  diff:
+    if: ${{ !startsWith(github.head_ref, 'renovate/') || contains(github.head_ref, 'siderolabs') }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    steps:
+      - name: Checkout the PR
+        uses: actions/checkout@v7
+        with:
+          path: pull-request
+
+      - name: Checkout the base branch
+        uses: actions/checkout@v7
+        with:
+          ref: ${{ github.base_ref }}
+          path: base-branch
+
+      - name: Generate the diff
+        env:
+          BASE_BRANCH: ${{ github.base_ref }}
+          PR_NUMBER: ${{ github.event.number }}
+          REPO: ${{ github.repository }}
+        # --file-regex: only the Application of each app. argocd/root-app.yaml would
+        # only render the same Applications a second time.
+        # --timeout: the big charts (kube-prometheus-stack, Argo CD) need longer
+        # than the 180s default to render.
+        run: |
+          docker run \
+            --network=host \
+            -v /var/run/docker.sock:/var/run/docker.sock \
+            -v "$(pwd)/base-branch:/base-branch" \
+            -v "$(pwd)/pull-request:/target-branch" \
+            -v "$(pwd)/output:/output" \
+            "dagandersen/argocd-diff-preview:${DIFF_PREVIEW_VERSION}" \
+            --repo="$REPO" \
+            --base-branch="$BASE_BRANCH" \
+            --target-branch="refs/pull/${PR_NUMBER}/merge" \
+            --file-regex='argocd/apps/[^/]+/application\.yaml$' \
+            --timeout=300
+
+      - name: Post the diff as a PR comment
+        if: ${{ !cancelled() && hashFiles('output/diff.md') != '' }}
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          PR_NUMBER: ${{ github.event.number }}
+        run: |
+          gh pr comment "$PR_NUMBER" --repo "$GITHUB_REPOSITORY" --body-file output/diff.md --edit-last ||
+            gh pr comment "$PR_NUMBER" --repo "$GITHUB_REPOSITORY" --body-file output/diff.md

@@ -1,0 +1,73 @@
+# NetBox: source of truth for IP addresses, prefixes, devices, racks and cabling.
+#
+# The chart would normally bundle Bitnami PostgreSQL and Valkey. Both are turned
+# off here: Postgres comes from CloudNativePG (cnpg-cluster.yaml, the first use of
+# the operator already installed) and Valkey is a small Deployment (valkey.yaml).
+# The Bitnami images are no longer maintained upstream.
+#
+# First login: user "admin"; read the generated password with
+#   kubectl -n netbox get secret netbox-superuser -o jsonpath='{.data.password}' | base64 -d
+# (the Secret is created from the SealedSecret in this folder).
+
+postgresql:
+  enabled: false
+valkey:
+  enabled: false
+
+externalDatabase:
+  host: netbox-db-rw
+  port: 5432
+  database: netbox
+  username: netbox
+  # CloudNativePG creates this Secret (keys: username, password, ...).
+  existingSecretName: netbox-db-app
+  existingSecretKey: password
+
+# tasksDatabase and cachingDatabase already default to host netbox-kv.
+
+# SECRET_KEY and API token peppers; stable across syncs (a chart-generated one
+# would be re-rolled by every Argo CD render and log everyone out).
+existingSecret: netbox-config
+superuser:
+  existingSecret: netbox-superuser
+
+timeZone: Europe/Tallinn
+
+# Everything in NetBox is private to the lab: no anonymous read access (the
+# default allows it).
+loginRequired: true
+
+persistence:
+  enabled: true
+  storageClass: longhorn
+  size: 2Gi
+
+resources:
+  requests:
+    cpu: 100m
+    memory: 384Mi
+  limits:
+    memory: 1Gi
+
+worker:
+  resources:
+    requests:
+      cpu: 50m
+      memory: 256Mi
+    limits:
+      memory: 768Mi
+
+service:
+  type: NodePort
+  port: 80
+  nodePort: "31310"
+
+ingress:
+  enabled: true
+  className: traefik
+  annotations:
+    traefik.ingress.kubernetes.io/router.entrypoints: web
+  hosts:
+    - host: netbox.atanuslab.xyz
+      paths:
+        - /

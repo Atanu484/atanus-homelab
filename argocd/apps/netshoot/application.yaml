@@ -1,0 +1,24 @@
+# A toolbox pod for network debugging (tcpdump, dig, iperf3, curl, nmap, ...).
+#   kubectl -n netshoot exec -it deploy/netshoot -- bash
+apiVersion: argoproj.io/v1alpha1
+kind: Application
+metadata:
+  name: netshoot
+  namespace: argocd
+spec:
+  project: default
+  source:
+    repoURL: https://github.com/Atanu484/atanus-homelab.git
+    targetRevision: master
+    path: argocd/apps/netshoot
+    directory:
+      exclude: 'application.yaml'
+  destination:
+    server: https://kubernetes.default.svc
+    namespace: netshoot
+  syncPolicy:
+    automated:
+      prune: true
+      selfHeal: true
+    syncOptions:
+      - CreateNamespace=true

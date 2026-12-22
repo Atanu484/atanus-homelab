@@ -1,0 +1,44 @@
+apiVersion: batch/v1
+kind: CronJob
+metadata:
+  name: kubescape
+  namespace: kubescape
+spec:
+  # Sundays 05:00, after Popeye.
+  schedule: "0 5 * * 0"
+  concurrencyPolicy: Forbid
+  successfulJobsHistoryLimit: 2
+  failedJobsHistoryLimit: 2
+  jobTemplate:
+    spec:
+      ttlSecondsAfterFinished: 604800
+      template:
+        spec:
+          serviceAccountName: kubescape
+          restartPolicy: Never
+          containers:
+            - name: kubescape
+              # The CLI image (the plain "kubescape" image runs the in-cluster
+              # operator's ksserver instead).
+              image: quay.io/kubescape/kubescape-cli:v4.0.23
+              imagePullPolicy: IfNotPresent
+              # Scores the cluster against two frameworks and prints the result
+              # table; nothing is uploaded anywhere (no --submit / account).
+              # The CIS framework is left out on purpose: it needs a host scanner
+              # on every node, which Talos (no SSH, immutable) does not suit.
+              args:
+                - scan
+                - framework
+                - nsa,mitre
+              resources:
+                requests:
+                  cpu: 100m
+                  memory: 256Mi
+                limits:
+                  memory: 1Gi
+              securityContext:
+                allowPrivilegeEscalation: false
+                capabilities:
+                  drop: ["ALL"]
+                seccompProfile:
+                  type: RuntimeDefault

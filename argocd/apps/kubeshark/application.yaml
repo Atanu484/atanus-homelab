@@ -1,0 +1,31 @@
+apiVersion: argoproj.io/v1alpha1
+kind: Application
+metadata:
+  name: kubeshark
+  namespace: argocd
+spec:
+  project: default
+  sources:
+    - repoURL: https://helm.kubeshark.com
+      chart: kubeshark
+      targetRevision: 53.6.0
+      helm:
+        releaseName: kubeshark
+        valueFiles:
+          - $values/argocd/apps/kubeshark/values.yaml
+    - repoURL: https://github.com/Atanu484/atanus-homelab.git
+      targetRevision: master
+      ref: values
+  destination:
+    server: https://kubernetes.default.svc
+    namespace: kubeshark
+  syncPolicy:
+    automated:
+      prune: true
+      selfHeal: true
+    syncOptions:
+      - CreateNamespace=true
+    # The workers are privileged, host-network pods (packet capture + eBPF).
+    managedNamespaceMetadata:
+      labels:
+        pod-security.kubernetes.io/enforce: privileged

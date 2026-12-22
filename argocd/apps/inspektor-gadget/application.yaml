@@ -1,0 +1,31 @@
+apiVersion: argoproj.io/v1alpha1
+kind: Application
+metadata:
+  name: inspektor-gadget
+  namespace: argocd
+spec:
+  project: default
+  sources:
+    - repoURL: ghcr.io/inspektor-gadget/inspektor-gadget/charts
+      chart: gadget
+      targetRevision: 0.59.1
+      helm:
+        releaseName: gadget
+        valueFiles:
+          - $values/argocd/apps/inspektor-gadget/values.yaml
+    - repoURL: https://github.com/Atanu484/atanus-homelab.git
+      targetRevision: master
+      ref: values
+  destination:
+    server: https://kubernetes.default.svc
+    namespace: gadget
+  syncPolicy:
+    automated:
+      prune: true
+      selfHeal: true
+    syncOptions:
+      - CreateNamespace=true
+    # The gadget pods are privileged (eBPF, host /sys and /run).
+    managedNamespaceMetadata:
+      labels:
+        pod-security.kubernetes.io/enforce: privileged
