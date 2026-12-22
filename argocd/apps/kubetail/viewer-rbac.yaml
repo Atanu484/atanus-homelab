@@ -1,0 +1,49 @@
+# A read-only identity to sign in to the Kubetail dashboard with (authMode: token).
+# No token is stored anywhere; mint a short-lived one when you need it:
+#   kubectl -n kubetail-system create token kubetail-viewer --duration=8h
+# Only someone who can create ServiceAccount tokens (a cluster admin) can do that.
+#
+# Kubetail reads logs as the signed-in user, so this needs pods/log plus the same
+# api.kubetail.com permissions the chart gives the dashboard's own account.
+apiVersion: v1
+kind: ServiceAccount
+metadata:
+  name: kubetail-viewer
+  namespace: kubetail-system
+---
+apiVersion: rbac.authorization.k8s.io/v1
+kind: ClusterRole
+metadata:
+  name: kubetail-viewer
+rules:
+  - apiGroups: [""]
+    resources: [namespaces, nodes]
+    verbs: [get, list, watch]
+  - apiGroups: ["", apps, batch]
+    resources: [cronjobs, daemonsets, deployments, jobs, pods, replicasets, statefulsets]
+    verbs: [get, list, watch]
+  - apiGroups: [""]
+    resources: [pods/log]
+    verbs: [get]
+  - apiGroups: [api.kubetail.com]
+    resources: [graphql]
+    verbs: [get, list, create]
+  - apiGroups: [api.kubetail.com]
+    resources: [download]
+    verbs: [create]
+  - apiGroups: [api.kubetail.com]
+    resources: [healthz]
+    verbs: [get, list]
+---
+apiVersion: rbac.authorization.k8s.io/v1
+kind: ClusterRoleBinding
+metadata:
+  name: kubetail-viewer
+roleRef:
+  apiGroup: rbac.authorization.k8s.io
+  kind: ClusterRole
+  name: kubetail-viewer
+subjects:
+  - kind: ServiceAccount
+    name: kubetail-viewer
+    namespace: kubetail-system

@@ -1,0 +1,39 @@
+apiVersion: argoproj.io/v1alpha1
+kind: Application
+metadata:
+  name: chaos-mesh
+  namespace: argocd
+spec:
+  project: default
+  sources:
+    - repoURL: https://charts.chaos-mesh.org
+      chart: chaos-mesh
+      targetRevision: 2.8.10
+      helm:
+        releaseName: chaos-mesh
+        valueFiles:
+          - $values/argocd/apps/chaos-mesh/values.yaml
+    - repoURL: https://github.com/Atanu484/atanus-homelab.git
+      targetRevision: master
+      ref: values
+      # The dashboard ingress lives in this folder.
+      path: argocd/apps/chaos-mesh
+      directory:
+        exclude: '{application.yaml,values.yaml}'
+  destination:
+    server: https://kubernetes.default.svc
+    namespace: chaos-mesh
+  syncPolicy:
+    automated:
+      prune: true
+      selfHeal: true
+    # The chaos-daemon DaemonSet is privileged (it enters other pods' namespaces
+    # and talks to the containerd socket), and Talos enforces Pod Security
+    # Admission, so this namespace has to be privileged.
+    managedNamespaceMetadata:
+      labels:
+        pod-security.kubernetes.io/enforce: privileged
+    syncOptions:
+      - CreateNamespace=true
+      # The Chaos Mesh CRDs are larger than the 256 KiB client-side apply limit.
+      - ServerSideApply=true

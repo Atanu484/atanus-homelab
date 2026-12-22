@@ -1,0 +1,36 @@
+# An identity to sign in to the Chaos Mesh dashboard with (dashboard.securityMode).
+# The dashboard acts as the signed-in account, so this one can create experiments.
+# No token is stored anywhere; mint a short-lived one when you need it:
+#   kubectl -n chaos-mesh create token chaos-manager --duration=2h
+# Only someone who can create ServiceAccount tokens (a cluster admin) can do that.
+# Experiments can still only target namespaces annotated chaos-mesh.org/inject=enabled.
+apiVersion: v1
+kind: ServiceAccount
+metadata:
+  name: chaos-manager
+  namespace: chaos-mesh
+---
+apiVersion: rbac.authorization.k8s.io/v1
+kind: ClusterRole
+metadata:
+  name: chaos-manager
+rules:
+  - apiGroups: [""]
+    resources: [pods, namespaces]
+    verbs: [get, list, watch]
+  - apiGroups: [chaos-mesh.org]
+    resources: ["*"]
+    verbs: [get, list, watch, create, delete, patch, update]
+---
+apiVersion: rbac.authorization.k8s.io/v1
+kind: ClusterRoleBinding
+metadata:
+  name: chaos-manager
+roleRef:
+  apiGroup: rbac.authorization.k8s.io
+  kind: ClusterRole
+  name: chaos-manager
+subjects:
+  - kind: ServiceAccount
+    name: chaos-manager
+    namespace: chaos-mesh

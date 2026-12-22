@@ -1,0 +1,23 @@
+apiVersion: networking.k8s.io/v1
+kind: Ingress
+metadata:
+  name: kubetail
+  namespace: kubetail-system
+  annotations:
+    traefik.ingress.kubernetes.io/router.entrypoints: web
+    # The dashboard also asks for a ServiceAccount token (authMode: token), so SSO
+    # here is a second gate in front of it.
+    traefik.ingress.kubernetes.io/router.middlewares: oauth2-proxy-sso@kubernetescrd
+spec:
+  ingressClassName: traefik
+  rules:
+    - host: kubetail.atanuslab.xyz
+      http:
+        paths:
+          - path: /
+            pathType: Prefix
+            backend:
+              service:
+                name: kubetail-dashboard
+                port:
+                  number: 8080

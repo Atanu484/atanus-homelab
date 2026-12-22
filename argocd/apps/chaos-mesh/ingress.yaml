@@ -1,0 +1,23 @@
+apiVersion: networking.k8s.io/v1
+kind: Ingress
+metadata:
+  name: chaos-dashboard
+  namespace: chaos-mesh
+  annotations:
+    traefik.ingress.kubernetes.io/router.entrypoints: web
+    # The dashboard also asks for a Kubernetes ServiceAccount token to log in
+    # (dashboard.securityMode), so SSO here is a second gate in front of it.
+    traefik.ingress.kubernetes.io/router.middlewares: oauth2-proxy-sso@kubernetescrd
+spec:
+  ingressClassName: traefik
+  rules:
+    - host: chaos.atanuslab.xyz
+      http:
+        paths:
+          - path: /
+            pathType: Prefix
+            backend:
+              service:
+                name: chaos-dashboard
+                port:
+                  number: 2333

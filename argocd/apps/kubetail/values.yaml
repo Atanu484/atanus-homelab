@@ -1,0 +1,19 @@
+# Kubetail (https://www.kubetail.com): real-time log viewer for Kubernetes.
+# Three parts: a dashboard (the UI), a cluster API and a per-node cluster agent
+# that reads the container log files on each node.
+#
+# The ingress, NodePort Service and the viewer ServiceAccount are separate
+# manifests in this folder; the TLS/session secrets are handled by
+# ignoreDifferences in application.yaml.
+
+kubetail:
+  dashboard:
+    # The chart default ("auto") lets the dashboard read logs with its own
+    # ServiceAccount, with no login, and that is cluster-wide pods/log. The NodePort
+    # skips SSO, so anyone on the LAN would read every pod's logs. "token" makes
+    # each user sign in with their own ServiceAccount token, and the dashboard's
+    # account gets no pods/log at all. Mint one for the read-only account in
+    # viewer-rbac.yaml:
+    #   kubectl -n kubetail-system create token kubetail-viewer --duration=8h
+    # The chart compares this against the exact string "token".
+    authMode: token

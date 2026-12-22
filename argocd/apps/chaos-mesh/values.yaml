@@ -1,0 +1,47 @@
+# Chaos Mesh: chaos engineering for Kubernetes (pod kill, network faults, stress,
+# time skew, ...). Experiments are CRDs (PodChaos, NetworkChaos, StressChaos...),
+# created with kubectl/GitOps or from the dashboard.
+
+controllerManager:
+  # The chart defaults to 3 replicas; one is plenty here (leader election stays on).
+  replicaCount: 1
+  # Safety net: only namespaces annotated chaos-mesh.org/inject=enabled can be
+  # targeted by an experiment. Opt a namespace in with:
+  #   kubectl annotate ns <name> chaos-mesh.org/inject=enabled
+  # and out again with:
+  #   kubectl annotate ns <name> chaos-mesh.org/inject-
+  enableFilterNamespace: true
+  # mTLS to "chaosd", the separate agent for physical-machine chaos, which this
+  # cluster-only install doesn't use. Left on, the chart generates a random CA
+  # in a Secret and stamps a random "rollme" annotation on the controller on
+  # every render, so Argo CD would show a permanent diff and keep restarting it.
+  # The controller-to-daemon mTLS for Kubernetes chaos is unaffected.
+  chaosdSecurityMode: false
+  podChaos:
+    podFailure:
+      # The chart default is a :latest tag on the deprecated gcr.io/google-containers.
+      pauseImage: registry.k8s.io/pause:3.10
+
+chaosDaemon:
+  # Talos runs containerd; the chart default is docker. The daemon is privileged
+  # (it enters the target's namespaces), so the namespace is labelled privileged
+  # in application.yaml.
+  runtime: containerd
+  socketPath: /run/containerd/containerd.sock
+
+webhook:
+  # Without this Helm generates a new CA and cert on every render, and Argo CD
+  # renders on every refresh, so the webhook would rotate certs constantly.
+  # cert-manager issues them once instead.
+  certManager:
+    enabled: true
+
+dashboard:
+  # Keep the default: the dashboard asks for a Kubernetes ServiceAccount token
+  # to log in. Turning this off makes it act as its own (cluster-wide) account for
+  # anyone who can reach it, and it is on a NodePort.
+  securityMode: true
+  service:
+    # NodePort is the chart default; pin the port: http://<node-ip>:31320
+    type: NodePort
+    nodePort: 31320

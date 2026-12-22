@@ -1,0 +1,83 @@
+apiVersion: argoproj.io/v1alpha1
+kind: Application
+metadata:
+  name: kubetail
+  namespace: argocd
+spec:
+  project: default
+  sources:
+    - repoURL: https://kubetail-org.github.io/helm-charts
+      chart: kubetail
+      targetRevision: 0.26.0
+      helm:
+        releaseName: kubetail
+        valueFiles:
+          - $values/argocd/apps/kubetail/values.yaml
+    - repoURL: https://github.com/Atanu484/atanus-homelab.git
+      targetRevision: master
+      ref: values
+      # The ingress, NodePort Service and viewer RBAC live in this folder.
+      path: argocd/apps/kubetail
+      directory:
+        exclude: '{application.yaml,values.yaml}'
+  destination:
+    server: https://kubernetes.default.svc
+    namespace: kubetail-system
+  # The chart generates its TLS CA and certs and the dashboard session keys with
+  # genCA/randAlphaNum, and keeps them stable across `helm upgrade` by looking the
+  # existing Secrets up. Argo CD renders with `helm template`, which has no
+  # cluster access, so every render comes out different. The only fields that
+  # change are listed here: the Secret data, the pod-template checksums that
+  # hash it, and the CA bundle on the APIService. Argo CD creates them once from
+  # a single consistent render and then leaves them alone. The keys never touch Git.
+  # If one of these Secrets is ever deleted, delete the other two plus the
+  # APIService and sync again, so that all of them are regenerated together.
+  ignoreDifferences:
+    - kind: Secret
+      name: kubetail-cluster-api-tls
+      jsonPointers:
+        - /data
+    - kind: Secret
+      name: kubetail-cluster-agent-tls
+      jsonPointers:
+        - /data
+    - kind: Secret
+      name: kubetail-dashboard
+      jsonPointers:
+        - /data
+    - group: apps
+      kind: Deployment
+      name: kubetail-cluster-api
+      jsonPointers:
+        - /spec/template/metadata/annotations/checksum~1tls
+    - group: apps
+      kind: Deployment
+      name: kubetail-dashboard
+      jsonPointers:
+        - /spec/template/metadata/annotations/checksum~1secret
+    - group: apps
+      kind: DaemonSet
+      name: kubetail-cluster-agent
+      jsonPointers:
+        - /spec/template/metadata/annotations/checksum~1tls
+    - group: apiregistration.k8s.io
+      kind: APIService
+      name: v1.api.kubetail.com
+      jsonPointers:
+        - /spec/caBundle
+  syncPolicy:
+    automated:
+      prune: true
+      selfHeal: true
+    # The cluster agent is a DaemonSet that mounts /var/log from the host to read
+    # container logs, which Pod Security Admission only allows in a privileged
+    # namespace (same as Fluent Bit's).
+    managedNamespaceMetadata:
+      labels:
+        pod-security.kubernetes.io/enforce: privileged
+    syncOptions:
+      - CreateNamespace=true
+      # Without this, any sync would re-apply the freshly rendered (different)
+      # Secrets and rotate the CA, instead of keeping the live values above.
+      - RespectIgnoreDifferences=true
+      - ApplyOutOfSyncOnly=true
