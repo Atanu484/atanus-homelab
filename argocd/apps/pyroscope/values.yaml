@@ -1,0 +1,19 @@
+# Single-binary Pyroscope (the chart default), storing profiles on a Longhorn volume.
+pyroscope:
+  extraArgs:
+    # The chart defaults to debug, which is very noisy.
+    log.level: info
+  persistence:
+    enabled: true
+    size: 10Gi
+  resources:
+    requests:
+      cpu: 200m
+      memory: 512Mi
+    limits:
+      memory: 1536Mi
+
+# The bundled Alloy only scrapes pods annotated with profiles.grafana.com/*.
+# The alloy-profiler app profiles every pod with eBPF and needs no annotations.
+alloy:
+  enabled: false

@@ -1,0 +1,32 @@
+opencost:
+  exporter:
+    defaultClusterId: homelab
+  # Reads usage from the kube-prometheus-stack Prometheus (release "monitoring").
+  prometheus:
+    internal:
+      enabled: true
+      serviceName: monitoring-kube-prometheus-prometheus
+      namespaceName: monitoring
+      port: 9090
+  metrics:
+    serviceMonitor:
+      enabled: true
+      additionalLabels:
+        # kube-prometheus-stack only selects ServiceMonitors with this label.
+        release: monitoring
+  # No customPricing: OpenCost falls back to its default on-prem rates, so the
+  # dollar figures are illustrative. Set opencost.customPricing to model your
+  # real hardware or electricity cost.
+  ui:
+    enabled: true
+    ingress:
+      enabled: true
+      ingressClassName: traefik
+      annotations:
+        traefik.ingress.kubernetes.io/router.entrypoints: web
+        # The OpenCost UI has no login of its own.
+        traefik.ingress.kubernetes.io/router.middlewares: traefik-basicauth@kubernetescrd
+      hosts:
+        - host: opencost.atanuslab.xyz
+          paths:
+            - /

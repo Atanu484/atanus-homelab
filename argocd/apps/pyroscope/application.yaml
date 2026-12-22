@@ -1,27 +1,25 @@
 apiVersion: argoproj.io/v1alpha1
 kind: Application
 metadata:
-  name: homarr
+  name: pyroscope
   namespace: argocd
 spec:
   project: default
   sources:
-    - repoURL: https://homarr-labs.github.io/charts/
-      chart: homarr
-      targetRevision: 8.47.0
+    - repoURL: https://grafana.github.io/helm-charts
+      chart: pyroscope
+      targetRevision: 2.5.1
       helm:
-        releaseName: homarr
+        releaseName: pyroscope
         valueFiles:
-          - $values/argocd/apps/homarr/values.yaml
+          - $values/argocd/apps/pyroscope/values.yaml
     - repoURL: https://github.com/Atanu484/atanus-homelab.git
       targetRevision: master
       ref: values
-      path: argocd/apps/homarr
-      directory:
-        exclude: '{application.yaml,values.yaml}'
   destination:
     server: https://kubernetes.default.svc
-    namespace: homarr
+    # Same namespace as Loki and Tempo, so the endpoint is pyroscope.monitoring:4040.
+    namespace: monitoring
   syncPolicy:
     automated:
       prune: true

@@ -1,0 +1,36 @@
+apiVersion: argoproj.io/v1alpha1
+kind: Application
+metadata:
+  name: spegel
+  namespace: argocd
+spec:
+  project: default
+  sources:
+    # OCI Helm chart.
+    # Pinned below 0.8: Spegel 0.8 refuses to start on containerd < 2.2 and
+    # Talos 1.12 ships containerd 2.1.x. Move to 0.8+ after upgrading Talos to
+    # a release with containerd 2.2 (and drop the rule in renovate.json).
+    - repoURL: ghcr.io/spegel-org/helm-charts
+      chart: spegel
+      targetRevision: 0.7.4
+      helm:
+        releaseName: spegel
+        valueFiles:
+          - $values/argocd/apps/spegel/values.yaml
+    - repoURL: https://github.com/Atanu484/atanus-homelab.git
+      targetRevision: master
+      ref: values
+  destination:
+    server: https://kubernetes.default.svc
+    namespace: spegel
+  syncPolicy:
+    automated:
+      prune: true
+      selfHeal: true
+    # Talos enforces Pod Security Admission. Spegel mounts the containerd socket
+    # and host paths, so its namespace has to be privileged.
+    managedNamespaceMetadata:
+      labels:
+        pod-security.kubernetes.io/enforce: privileged
+    syncOptions:
+      - CreateNamespace=true

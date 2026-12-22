@@ -1,4 +1,9 @@
 alloy:
+  # Needed so the Kubernetes events source below runs on one pod, not on all of
+  # them (Alloy is a DaemonSet, so without this every event would be logged once
+  # per node).
+  clustering:
+    enabled: true
   configMap:
     create: true
     content: |
@@ -33,6 +38,22 @@ alloy:
           tls {
             insecure = true
           }
+        }
+      }
+
+      // Kubernetes events (OOMKilled, FailedScheduling, evictions, ...) to Loki.
+      // In Grafana: {job="loki.source.kubernetes_events"}
+      loki.source.kubernetes_events "cluster" {
+        log_format = "logfmt"
+        forward_to = [loki.write.loki.receiver]
+        clustering {
+          enabled = true
+        }
+      }
+
+      loki.write "loki" {
+        endpoint {
+          url = "http://loki.monitoring.svc:3100/loki/api/v1/push"
         }
       }
   extraPorts:

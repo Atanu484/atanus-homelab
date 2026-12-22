@@ -25,6 +25,18 @@
   ],
   "packageRules": [
     {
+      "description": "Spegel 0.8+ needs containerd >= 2.2, Talos 1.12 ships 2.1. Remove after the Talos upgrade to a containerd 2.2 release",
+      "matchDepNames": ["/spegel/"],
+      "allowedVersions": "<0.8.0"
+    },
+    {
+      "description": "Longhorn cannot skip a minor version (1.11 -> 1.13 crash-loops every manager): one PR per minor, merged by hand after volumes finish their engine upgrade",
+      "matchManagers": ["argocd"],
+      "matchDepNames": ["longhorn"],
+      "automerge": false,
+      "separateMultipleMinor": true
+    },
+    {
       "description": "Merging a Talos/Kubernetes version bump reboots nodes via tuppr: keep it manual",
       "matchManagers": ["custom.regex"],
       "automerge": false,

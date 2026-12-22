@@ -1,20 +1,22 @@
 apiVersion: networking.k8s.io/v1
 kind: Ingress
 metadata:
-  name: homarr
-  namespace: homarr
+  name: hubble-ui
+  namespace: kube-system
   annotations:
     traefik.ingress.kubernetes.io/router.entrypoints: web
+    # Hubble UI has no login of its own.
+    traefik.ingress.kubernetes.io/router.middlewares: traefik-basicauth@kubernetescrd
 spec:
   ingressClassName: traefik
   rules:
-    - host: homarr.atanuslab.xyz
+    - host: hubble.atanuslab.xyz
       http:
         paths:
           - path: /
             pathType: Prefix
             backend:
               service:
-                name: homarr
+                name: hubble-ui
                 port:
-                  number: 7575
+                  number: 80
