@@ -9,6 +9,11 @@ grafana:
       uid: tempo
       url: http://tempo.monitoring:3200
       access: proxy
+    - name: Pyroscope
+      type: grafana-pyroscope-datasource
+      uid: pyroscope
+      url: http://pyroscope.monitoring:4040
+      access: proxy
   resources:
     requests:
       memory: 128Mi

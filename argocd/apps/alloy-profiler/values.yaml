@@ -1,0 +1,94 @@
+# One Alloy pod per node that profiles every container on that node with eBPF
+# and sends the profiles to Pyroscope. Kept separate from the main alloy app
+# because it has to run privileged in the host PID namespace.
+controller:
+  type: daemonset
+  hostPID: true
+
+alloy:
+  stabilityLevel: public-preview
+  securityContext:
+    privileged: true
+    runAsUser: 0
+  extraEnv:
+    # HOSTNAME is the pod name in this chart, so look pods up by node name instead.
+    - name: NODE_NAME
+      valueFrom:
+        fieldRef:
+          fieldPath: spec.nodeName
+  resources:
+    requests:
+      cpu: 100m
+      memory: 256Mi
+    limits:
+      memory: 512Mi
+  configMap:
+    create: true
+    content: |
+      logging {
+        level  = "info"
+        format = "logfmt"
+      }
+
+      // Pods on this node only.
+      discovery.kubernetes "all_pods" {
+        role = "pod"
+        selectors {
+          role  = "pod"
+          field = "spec.nodeName=" + sys.env("NODE_NAME")
+        }
+      }
+
+      discovery.relabel "local_pods" {
+        targets = discovery.kubernetes.all_pods.targets
+
+        rule {
+          action        = "drop"
+          regex         = "Succeeded|Failed"
+          source_labels = ["__meta_kubernetes_pod_phase"]
+        }
+        // service_name becomes ebpf/<namespace>/<container> in Pyroscope.
+        rule {
+          action        = "replace"
+          regex         = "(.*)@(.*)"
+          replacement   = "ebpf/${1}/${2}"
+          separator     = "@"
+          source_labels = ["__meta_kubernetes_namespace", "__meta_kubernetes_pod_container_name"]
+          target_label  = "service_name"
+        }
+        rule {
+          action = "labelmap"
+          regex  = "__meta_kubernetes_pod_label_(.+)"
+        }
+        rule {
+          action        = "replace"
+          source_labels = ["__meta_kubernetes_namespace"]
+          target_label  = "namespace"
+        }
+        rule {
+          action        = "replace"
+          source_labels = ["__meta_kubernetes_pod_name"]
+          target_label  = "pod"
+        }
+        rule {
+          action        = "replace"
+          source_labels = ["__meta_kubernetes_pod_node_name"]
+          target_label  = "node"
+        }
+        rule {
+          action        = "replace"
+          source_labels = ["__meta_kubernetes_pod_container_name"]
+          target_label  = "container"
+        }
+      }
+
+      pyroscope.ebpf "local_pods" {
+        forward_to = [pyroscope.write.pyroscope.receiver]
+        targets    = discovery.relabel.local_pods.output
+      }
+
+      pyroscope.write "pyroscope" {
+        endpoint {
+          url = "http://pyroscope.monitoring.svc:4040"
+        }
+      }
