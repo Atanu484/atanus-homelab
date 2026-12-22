@@ -1,17 +1,24 @@
-# Radar (https://radarhq.io) is a read-mostly Kubernetes UI: topology, event
-# timeline, resource browser, and GitOps views for Argo CD / Flux.
+# Radar (https://radarhq.io) is a Kubernetes UI: topology, event timeline,
+# resource browser, live traffic, and GitOps views for Argo CD / Flux.
 #
 # The ingress is defined in ingress.yaml (Traefik + basicauth) rather than in
 # the chart, same as the other apps in this repo, so chart ingress stays off.
-#
-# The chart's defaults are deliberately left alone: out of the box Radar gets
-# cluster-wide read access without Secrets, and write-capable features are
-# opt-in. Do not enable these unless you need them, because the UI has no
-# authentication beyond the basicauth in front of it:
-#   rbac.secrets       read Secrets
-#   rbac.podExec       exec into pods
-#   rbac.portForward   port-forward from the UI
-#   rbac.helm          install/upgrade/roll back/uninstall Helm releases
-#                      (broad write access, implies Secret access)
-# Check the chart's values for the exact key names of the pinned version
-# before setting any of them.
+
+# Radar rejects requests whose Host header it does not know (DNS-rebinding
+# protection). The chart only adds <service>.<namespace> and its own
+# ingress.hosts, and ingress.yaml is not the chart's, so list the public name.
+allowedHosts:
+  - radar.atanuslab.xyz
+
+# Radar has no login of its own here (auth.mode is none), so the basicauth in
+# front of it is the only gate. Keep it read-only: these switch off the write
+# paths in the UI as well as in RBAC. Flip one only if you need it.
+disableExec: true          # pod terminals, debug shells, file browsing
+disableHelmWrite: true     # Helm install/upgrade/rollback/uninstall
+disableSelfUpgrade: true   # upgrading Radar from Radar Cloud (Argo CD upgrades it)
+
+# Chart defaults left alone on purpose (all verified for 1.24.1): the
+# ClusterRole is read-only with no Secret read, apart from `get` on Hubble's
+# client cert for the traffic view. Radar Cloud and usage reporting are off.
+# The rbac.secrets, rbac.podExec, rbac.portForward and rbac.helm toggles stay
+# false; rbac.helm is refused by the chart while disableHelmWrite is true.
