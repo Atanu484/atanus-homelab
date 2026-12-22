@@ -1,10 +1,13 @@
 reloader:
+  # Two replicas need leader election, otherwise both would restart the same workload.
+  enableHA: true
   # Opt-in: only workloads annotated with
   #   reloader.stakater.com/auto: "true"
   # restart when a ConfigMap or Secret they use changes. Flipping this to true
   # would restart every workload in the cluster on any such change.
   autoReloadAll: false
   deployment:
+    replicas: 2
     resources:
       requests:
         cpu: 10m

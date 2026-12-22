@@ -1,3 +1,6 @@
+deployment:
+  replicas: 2
+
 service:
   type: NodePort
   spec:

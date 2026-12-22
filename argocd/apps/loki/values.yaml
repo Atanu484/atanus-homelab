@@ -51,6 +51,7 @@ backend:
   replicas: 0
 
 gateway:
+  replicas: 2
   service:
     type: NodePort
     nodePort: 31210

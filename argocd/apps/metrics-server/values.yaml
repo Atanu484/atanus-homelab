@@ -1,3 +1,5 @@
+# Two replicas keep `kubectl top` and the HPA/VPA metrics available during a node reboot.
+replicas: 2
 args:
   - --kubelet-insecure-tls
   - --kubelet-preferred-address-types=InternalIP

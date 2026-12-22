@@ -1,6 +1,7 @@
 # This installs the operator only. Databases are declared separately as
 # `postgresql.cnpg.io/v1 Cluster` resources next to the app that uses them.
-replicaCount: 1
+# Two replicas; the operator elects a leader and the other waits as standby.
+replicaCount: 2
 resources:
   requests:
     cpu: 50m
