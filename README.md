@@ -81,28 +81,20 @@ Everything is deployed through [ArgoCD](https://argo-cd.readthedocs.io/) using t
 
 | App | What it does |
 |-----|-------------|
-| <img src="https://cdn.jsdelivr.net/gh/walkxcode/dashboard-icons/png/paperless-ngx.png" width="18"> [Paperless-ngx](https://docs.paperless-ngx.com/) | Scan, OCR and search all my documents |
-| <img src="https://cdn.jsdelivr.net/gh/walkxcode/dashboard-icons/png/memos.png" width="18"> [Memos](https://usememos.com/) | Quick notes, like a self-hosted Twitter for myself |
 | <img src="https://cdn.jsdelivr.net/gh/walkxcode/dashboard-icons/png/karakeep.png" width="18"> [KaraKeep](https://karakeep.app/) | Bookmark manager, replaces my messy browser bookmarks |
-| <img src="https://cdn.jsdelivr.net/gh/walkxcode/dashboard-icons/png/searxng.png" width="18"> [SearXNG](https://searxng.github.io/searxng/) | Private search engine, aggregates results without tracking |
-| <img src="https://cdn.jsdelivr.net/gh/walkxcode/dashboard-icons/png/myspeed.png" width="18"> [MySpeed](https://myspeed.dev/) | Logs internet speed over time, useful for ISP complaints |
 | <img src="https://cdn.jsdelivr.net/gh/walkxcode/dashboard-icons/png/kanboard.png" width="18"> [Kanboard](https://kanboard.org/) | Kanban project management |
-| <img src="https://cdn.jsdelivr.net/gh/walkxcode/dashboard-icons/png/syncthing.png" width="18"> [Syncthing](https://syncthing.net/) | Continuous peer-to-peer file sync across devices |
 
 ### Media
 
 | App | What it does |
 |-----|-------------|
 | <img src="https://cdn.jsdelivr.net/gh/walkxcode/dashboard-icons/png/jellyfin.png" width="18"> [Jellyfin](https://jellyfin.org/) | Media server for movies and TV |
-| <img src="https://cdn.jsdelivr.net/gh/walkxcode/dashboard-icons/png/metube.png" width="18"> [MeTube](https://github.com/alexta69/metube) | yt-dlp with a web UI |
-| <img src="https://cdn.jsdelivr.net/gh/walkxcode/dashboard-icons/png/filebrowser.png" width="18"> [Miniserve](https://github.com/svenstaro/miniserve) | Quickly serve files over HTTP |
 
 ### Dev stuff
 
 | App | What it does |
 |-----|-------------|
 | <img src="https://cdn.jsdelivr.net/gh/walkxcode/dashboard-icons/png/gitea.png" width="18"> [Gitea](https://gitea.io/) | Self-hosted Git, mirror of my GitHub repos |
-| <img src="https://cdn.jsdelivr.net/gh/walkxcode/dashboard-icons/png/ntfy.png" width="18"> [ntfy](https://ntfy.sh/) | Push notifications — alerts, cronjob failures, etc |
 
 ### Dashboards
 

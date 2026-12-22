@@ -1,0 +1,11 @@
+server:
+  persistentVolume:
+    enabled: true
+    storageClass: longhorn
+    accessModes:
+      - ReadWriteOnce
+    size: 10Gi
+  service:
+    type: NodePort
+    servicePort: 8428
+    nodePort: 31230
