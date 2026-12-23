@@ -1,0 +1,46 @@
+# SPIRE, run on its own for learning. It is not wired into Cilium.
+#   kubectl -n spire-server exec spire-server-0 -c spire-server -- \
+#     /opt/spire/bin/spire-server agent list    # one agent per node
+#   (same command ending in "entry show")       # registered identities
+global:
+  # Argo CD renders with `helm template`; the chart says to turn its hooks off then.
+  installAndUpgradeHooks:
+    enabled: false
+  deleteHooks:
+    enabled: false
+  spire:
+    clusterName: homelab
+    # Part of every SPIFFE ID. Changing it later re-issues every identity.
+    trustDomain: homelab.internal
+    caSubject:
+      country: ZA
+      organization: homelab
+      commonName: homelab.internal
+    # Splits the install into spire-server and spire-system (the latter holds the
+    # privileged node agents) with matching Pod Security labels.
+    recommendations:
+      enabled: true
+    namespaces:
+      create: true
+
+spire-server:
+  controllerManager:
+    # Only ClusterSPIFFEIDs with this className are picked up.
+    className: spire
+    identities:
+      clusterSPIFFEIDs:
+        # Opt-in: a pod gets an identity only if it carries this label.
+        #   spiffe://homelab.internal/ns/<namespace>/sa/<service account>
+        default:
+          podSelector:
+            matchLabels:
+              spiffe.io/spiffe-id: "true"
+        # For chart components that are not installed here.
+        oidc-discovery-provider:
+          enabled: false
+        test-keys:
+          enabled: false
+
+# Only needed to federate JWT-SVIDs with outside services.
+spiffe-oidc-discovery-provider:
+  enabled: false

@@ -70,6 +70,7 @@ Everything is deployed through [ArgoCD](https://argo-cd.readthedocs.io/) using t
 | <img src="https://cdn.jsdelivr.net/gh/walkxcode/dashboard-icons/png/kubernetes.png" width="18"> [Tetragon](https://tetragon.io/) | eBPF process and syscall visibility (no web UI; events in pod logs, metrics in Prometheus) |
 | <img src="https://cdn.jsdelivr.net/gh/walkxcode/dashboard-icons/png/kubernetes.png" width="18"> [Trivy](https://trivy.dev/) | Container & workload scanning (CVEs, misconfig, secrets); reports as CRDs + CI on this repo |
 | <img src="https://cdn.jsdelivr.net/gh/walkxcode/dashboard-icons/png/kubernetes.png" width="18"> [Kubescape](https://kubescape.io/) | Weekly score against the NSA and MITRE benchmarks; the report is in the job's logs (so in Loki). Read-only, never changes anything |
+| <img src="https://cdn.jsdelivr.net/gh/walkxcode/dashboard-icons/png/kubernetes.png" width="18"> [SPIRE](https://spiffe.io/) | Issues short-lived SPIFFE identities to pods labelled `spiffe.io/spiffe-id: "true"`. Here for learning, not wired into Cilium |
 
 ### Cluster Management
 

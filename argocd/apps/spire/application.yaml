@@ -1,0 +1,40 @@
+apiVersion: argoproj.io/v1alpha1
+kind: Application
+metadata:
+  name: spire
+  namespace: argocd
+spec:
+  project: default
+  sources:
+    - repoURL: https://spiffe.github.io/helm-charts-hardened/
+      chart: spire
+      targetRevision: 0.31.2
+      helm:
+        releaseName: spire
+        valueFiles:
+          - $values/argocd/apps/spire/values.yaml
+    - repoURL: https://github.com/Atanu484/atanus-homelab.git
+      targetRevision: master
+      ref: values
+  destination:
+    server: https://kubernetes.default.svc
+    namespace: spire-mgmt
+  # The controller manager fills in its webhook's CA bundle at runtime.
+  ignoreDifferences:
+    - group: admissionregistration.k8s.io
+      kind: ValidatingWebhookConfiguration
+      jqPathExpressions:
+        - .webhooks[].clientConfig.caBundle
+  syncPolicy:
+    automated:
+      prune: true
+      selfHeal: true
+    syncOptions:
+      - CreateNamespace=true
+      - ServerSideApply=true
+    # The CRDs come from the spire-crds app, which may still be syncing.
+    retry:
+      limit: 5
+      backoff:
+        duration: 30s
+        factor: 2
