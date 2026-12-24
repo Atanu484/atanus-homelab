@@ -4,7 +4,7 @@ controllers:
       main:
         image:
           repository: ghcr.io/alexta69/metube
-          tag: "2026.12.17"
+          tag: "2026.12.24"
         ports:
           - name: http
             containerPort: 8081
