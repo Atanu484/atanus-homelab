@@ -9,7 +9,7 @@ spec:
     # OCI Helm chart (CRDs included)
     - repoURL: ghcr.io/home-operations/charts
       chart: tuppr
-      targetRevision: 0.5.16
+      targetRevision: 0.5.17
       helm:
         releaseName: tuppr
         valueFiles:
