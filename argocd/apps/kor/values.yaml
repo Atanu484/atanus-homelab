@@ -19,7 +19,7 @@ prometheusExporter:
     image:
       repository: yonahdissen/kor
       # The chart defaults to :latest.
-      tag: v0.8.0
+      tag: v0.8.1
     imagePullPolicy: IfNotPresent
     resources:
       requests:
