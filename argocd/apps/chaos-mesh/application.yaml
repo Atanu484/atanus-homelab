@@ -8,7 +8,7 @@ spec:
   sources:
     - repoURL: https://charts.chaos-mesh.org
       chart: chaos-mesh
-      targetRevision: 2.8.10
+      targetRevision: 2.8.11
       helm:
         releaseName: chaos-mesh
         valueFiles:
