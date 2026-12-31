@@ -8,7 +8,7 @@ spec:
   sources:
     - repoURL: https://yonahd.github.io/kor
       chart: kor
-      targetRevision: 0.3.4
+      targetRevision: 0.3.6
       helm:
         releaseName: kor
         valueFiles:
